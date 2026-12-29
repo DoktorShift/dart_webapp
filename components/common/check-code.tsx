@@ -3,9 +3,9 @@
 // On short screens the box is tighter, so the buttons that follow it stay in view.
 export function CheckCode({ code, label }: { code: string; label: string }) {
   return (
-    <p className="rounded-2xl border border-border bg-card px-4 py-5 text-center short:py-3">
+    <p className="night-surface rounded-2xl border border-primary/40 px-4 py-5 text-center short:py-3">
       <span className="block text-[0.8125rem] text-muted-foreground">{label}</span>
-      <span className="mt-1 block font-display text-4xl font-semibold tabular-nums tracking-wider">{code}</span>
+      <span className="mt-1 block font-display text-5xl font-semibold tabular-nums tracking-wider">{code}</span>
     </p>
   )
 }

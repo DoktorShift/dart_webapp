@@ -75,7 +75,7 @@ export function ScreenFrame({
   }, [large, overlay])
 
   return (
-    <div ref={scrollRef} data-scroll-container className="absolute inset-0 overflow-y-auto overscroll-contain">
+    <div ref={scrollRef} data-scroll-container className="night-surface absolute inset-0 overflow-y-auto overscroll-contain">
       <NavHeader
         title={title}
         backLabel={backLabel}
@@ -100,7 +100,7 @@ export function ScreenFrame({
           ref={titleRef}
           tabIndex={-1}
           data-screen-title
-          className={cn(large ? "pt-3 font-display text-4xl font-semibold leading-tight tracking-tight wrap-anywhere" : "sr-only", "outline-hidden")}
+          className={cn(large ? "night-title pt-3 font-display font-semibold leading-tight wrap-anywhere" : "sr-only", "outline-hidden")}
         >
           {title}
         </h1>

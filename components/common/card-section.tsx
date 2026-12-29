@@ -5,8 +5,8 @@ import type { ReactNode } from "react"
 export function CardSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-8 first:mt-6">
-      <h2 className="mb-2 px-4 text-[0.8125rem] text-muted-foreground">{title}</h2>
-      <div className="flex flex-col gap-3">{children}</div>
+      <h2 className="night-label mb-2">{title}</h2>
+      <div className="night-list flex flex-col divide-y divide-border">{children}</div>
     </section>
   )
 }

@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState, type ReactNode } from "react"
-import { History, MoreHorizontal, X } from "lucide-react"
+import { Menu, Pause } from "lucide-react"
 import { ClockScoreboard, CricketScoreboard, X01Scoreboard } from "@/components/game/scoreboards"
 import { VisitPanel } from "@/components/game/visit-panel"
 import { ClockPad, CricketPad, VisitTotalPad, X01DartPad } from "@/components/game/keypads"
@@ -39,7 +39,7 @@ function NavButton({ label, onClick, children }: { label: string; onClick: () =>
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="flex h-[44px] w-[44px] items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring active:bg-secondary"
+      className="flex h-[44px] min-w-11 items-center gap-1.5 px-2 text-sm font-semibold xshort:h-8 transition-colors hover:bg-secondary/60 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring active:bg-secondary"
     >
       {children}
     </button>
@@ -162,13 +162,13 @@ export function GameScreen({
   )
 
   return (
-    <div className="absolute inset-0 flex touch-manipulation select-none flex-col overflow-hidden bg-background">
+    <div className="night-game absolute inset-0 flex touch-manipulation select-none flex-col overflow-hidden bg-background">
       <header inert={covered} className="shrink-0 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]">
         {/* Landscape phones get the compact 32 pt bar iOS uses there: title and subtitle on one line. */}
-        <div className={cn("mx-auto grid max-w-6xl items-center px-1.5", enlargedText ? "min-h-[44px] grid-cols-[44px_minmax(0,1fr)_88px]" : "h-12 grid-cols-[6rem_minmax(0,1fr)_6rem] xshort:h-8")}>
+        <div className={cn("mx-auto grid max-w-6xl items-center px-1.5", enlargedText ? "min-h-[44px] grid-cols-[auto_minmax(0,1fr)_auto]" : "h-12 grid-cols-[6rem_minmax(0,1fr)_6rem] xshort:h-8")}>
           <div>
-            <NavButton label={t.game.leave} onClick={() => setSheet("leave")}>
-              <X className="h-6 w-6" />
+            <NavButton label={t.night.pause} onClick={() => setSheet("leave")}>
+              <Pause className="size-4" aria-hidden />{t.night.pause}
             </NavButton>
           </div>
           <div className="min-w-0 text-center leading-tight xshort:flex xshort:items-baseline xshort:justify-center xshort:gap-2">
@@ -180,11 +180,8 @@ export function GameScreen({
             </p>
           </div>
           <div className="flex justify-end">
-            <NavButton label={t.game.allVisits} onClick={() => setSheet("history")}>
-              <History className="h-[22px] w-[22px]" />
-            </NavButton>
-            <NavButton label={t.game.options} onClick={() => setSheet("options")}>
-              <MoreHorizontal className="h-6 w-6" />
+            <NavButton label={t.night.menu} onClick={() => setSheet("options")}>
+              <Menu className="size-4" aria-hidden />{t.night.menu}
             </NavButton>
           </div>
         </div>
@@ -248,6 +245,7 @@ export function GameScreen({
       />
 
       <OptionsSheet
+        onHistory={() => setSheet("history")}
         open={sheet === "options"}
         onOpenChange={(open) => setSheet(open ? "options" : null)}
         state={state}

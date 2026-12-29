@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import { RecentLineup } from "@/components/play-screen"
 import { UserRoundPlus, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
@@ -50,7 +51,17 @@ export default function FriendsScreen({ params }: ScreenProps) {
   const [codeOpen, setCodeOpen] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
-  if (!loaded || !session) return null
+  if (!session) return (
+    <>
+      <p className="my-4 text-muted-foreground">{t.night.local}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button className="h-12 flex-1" onClick={() => nav.openSetup("x01")}>{t.night.choose}</Button>
+        <Button className="h-12" variant="secondary" onClick={() => nav.selectTab("profile")}>{t.shell.tabs.profile}</Button>
+      </div>
+      <RecentLineup />
+    </>
+  )
+  if (!loaded) return <div className="mt-6 h-16 animate-pulse rounded-xl bg-secondary" />
 
   const canAdd = available !== false
   const open = (f: FriendEntry) => nav.push(SCREENS.profilePublic, { pubkey: f.pubkey })
@@ -111,7 +122,10 @@ export default function FriendsScreen({ params }: ScreenProps) {
           {current.length > 0 && (
             <Group title={tx.sections.friends}>
               {current.map((f) => (
-                <PersonRow key={f.pubkey} pubkey={f.pubkey} name={nameOf(f.pubkey)} picture={names(f.pubkey).picture} subtitle={lineOf(f)} onClick={() => open(f)} />
+                <PersonRow key={f.pubkey} pubkey={f.pubkey} name={nameOf(f.pubkey)} picture={names(f.pubkey).picture} subtitle={lineOf(f)} onClick={() => open(f)}
+                  action={<Button variant="secondary" className="h-11" onClick={() => nav.openSetup("x01", {
+                    players: [{ name: own?.name ?? "", pubkey: session.pubkey }, { name: nameOf(f.pubkey), pubkey: f.pubkey }],
+                  })}>{t.shell.tabs.play}</Button>} />
               ))}
             </Group>
           )}
@@ -125,6 +139,7 @@ export default function FriendsScreen({ params }: ScreenProps) {
         </>
       )}
 
+      {params.root && <RecentLineup />}
       <AddFriendSheet open={addOpen} onOpenChange={setAddOpen} onShowCode={() => setCodeOpen(true)} />
       <ShareSheet open={codeOpen} onOpenChange={setCodeOpen} pubkey={session.pubkey} name={own?.name ?? null} writeRelays={own?.events ? ownRelaySettings(own.events).write : []} />
     </>

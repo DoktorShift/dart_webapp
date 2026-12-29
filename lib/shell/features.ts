@@ -42,5 +42,5 @@ export function featureOn(feature: Feature, raw: string | undefined = configured
 // Whether a tab of the tab bar is shown: Clubs and Tournaments only in builds with their area on
 // (the iOS app's first version has neither), the others always.
 export function tabOn(tab: string, raw: string | undefined = configured()): boolean {
-  return tab === "clubs" || tab === "tournaments" ? featureOn(tab, raw) : true
+  return tab === "friends" || tab === "clubs" || tab === "tournaments" ? featureOn(tab, raw) : true
 }

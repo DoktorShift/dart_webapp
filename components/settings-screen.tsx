@@ -2,7 +2,10 @@
 
 import { useState } from "react"
 import { useTheme } from "next-themes"
-import { Share, SquarePlus } from "lucide-react"
+import { Emblem } from "@/components/night/kit"
+import { useNav } from "@/components/nav/nav-context"
+import { SCREENS } from "@/lib/shell/registry"
+import { Database, Info, Languages, Palette, Share, Smartphone, SquarePlus, Volume2 } from "lucide-react"
 import { Confirm } from "@/components/ui/confirm"
 import { Button } from "@/components/ui/button"
 import { ChoiceRow, Group } from "@/components/ui/group"
@@ -78,15 +81,17 @@ export function SettingsScreen({
   const { theme, setTheme } = useTheme()
   const { matches, clear } = useMatchHistory()
   const [confirmReset, setConfirmReset] = useState(false)
+  const nav = useNav()
   const install = useInstallApp()
 
   return (
     <>
-      <div>
-        <Group title={t.settings.duringGame}>
+      <div className="night-settings">
+        <Emblem name="flights" className="night-flights" />
+        <Group title={t.night.board}>
           <ChoiceRow
             title={t.settings.scoreEntry}
-            hint={t.settings.scoreEntryHint}
+
             options={[
               { value: "dart", label: t.game.perDart },
               { value: "visit", label: t.game.perVisit },
@@ -94,43 +99,43 @@ export function SettingsScreen({
             value={settings.entryMode}
             onChange={(entryMode) => onSettingsChange({ ...settings, entryMode })}
           />
-          <GamePreferences settings={settings} onSettingsChange={onSettingsChange} showAskAtDouble={settings.entryMode === "visit"} />
+          <details className="night-fold">
+            <summary><Volume2 />{t.night.sound}</summary>
+            <GamePreferences settings={settings} onSettingsChange={onSettingsChange} showAskAtDouble={settings.entryMode === "visit"} />
+          </details>
         </Group>
 
-        {/* Installing is the website's business; the iOS app is installed already. */}
+        <h2 className="night-label mt-6">{t.settings.app}</h2>
+        <details className="night-fold">
+          <summary><Languages />{t.settings.language}<small>{LOCALES.find(l => l.id === preference)?.label ?? t.settings.languageSystem}</small></summary>
+          <Segmented<LocalePreference>
+            label={t.settings.language}
+            options={[{ value: "system", label: t.settings.languageSystem }, ...LOCALES.map(({ id, label }) => ({ value: id, label }))]}
+            value={preference} onChange={setPreference}
+          />
+        </details>
+        <details className="night-fold">
+          <summary><Palette />{t.settings.appearance}<small>{theme === "dark" ? t.settings.themes.dark : theme === "light" ? t.settings.themes.light : t.settings.themes.system}</small></summary>
+          <Segmented
+            label={t.settings.appearance}
+            options={[
+              { value: "dark", label: t.settings.themes.dark },
+              { value: "light", label: t.settings.themes.light },
+              { value: "system", label: t.settings.themes.system },
+            ]}
+            value={theme} onChange={setTheme}
+          />
+        </details>
         {!isNativeApp() && (
-          <Group title={t.settings.app} footer={install?.kind === "installed" ? t.settings.appInstalledFooter : t.settings.appFooter}>
+          <details className="night-fold">
+            <summary><Smartphone />{t.settings.homeScreenApp}</summary>
             <InstallRow state={install} />
             <ListRow title={t.settings.guide} onClick={onOpenGuide} />
-          </Group>
+          </details>
         )}
-
-        <Group title={t.settings.language}>
-          <div className="px-4 py-3">
-            <Segmented<LocalePreference>
-              label={t.settings.language}
-              options={[{ value: "system", label: t.settings.languageSystem }, ...LOCALES.map(({ id, label }) => ({ value: id, label }))]}
-              value={preference}
-              onChange={setPreference}
-            />
-          </div>
-        </Group>
-
-        <Group title={t.settings.appearance}>
-          <div className="px-4 py-3">
-            <Segmented
-              label={t.settings.appearance}
-              options={[
-                { value: "dark", label: t.settings.themes.dark },
-                { value: "light", label: t.settings.themes.light },
-                { value: "system", label: t.settings.themes.system },
-              ]}
-              value={theme}
-              onChange={setTheme}
-            />
-          </div>
-        </Group>
-
+        <details className="night-fold">
+          <summary><Database />{t.night.storage}</summary>
+          <DataSection />
         <Group title={t.settings.leaderboard} footer={t.settings.leaderboardFooter}>
           <div className="flex min-h-12 items-center justify-between px-4">
             <span className="text-[1.0625rem]">{t.settings.savedGames}</span>
@@ -146,7 +151,8 @@ export function SettingsScreen({
           </button>
         </Group>
 
-        <DataSection />
+        </details>
+        <button type="button" className="night-line" onClick={() => nav.push(SCREENS.about)}><Info />{t.night.help}</button>
       </div>
 
       <Confirm

@@ -1,5 +1,6 @@
 "use client"
 
+import { featureOn } from "@/lib/shell/features"
 import { lazyScreen } from "@/components/nav/lazy-screen"
 import type { ScreenProps } from "@/lib/shell/registry"
 
@@ -25,5 +26,5 @@ export const ScanScreen = lazyScreen<ScreenProps>(() => import("@/components/she
 // and Profile tabs, Settings, About, and the QR code drawing of the install guide (both of the
 // last two show it). The scanner is left out: what it opens needs a connection anyway.
 export function warmOfflineScreens() {
-  return Promise.all([tabHomes(), LeaderboardHome.preload(), SettingsEntry.preload(), AboutScreen.preload(), import("@/lib/qr")])
+  return Promise.all([tabHomes(), LeaderboardHome.preload(), SettingsEntry.preload(), AboutScreen.preload(), import("@/lib/qr"), import("@/components/profile/share-image-sheet"), featureOn("friends") && import("@/components/friends/friends-screen")])
 }

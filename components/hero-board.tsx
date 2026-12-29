@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react"
+import { useRef, useState, type KeyboardEvent, type MouseEvent } from "react"
 import { motion, useAnimationControls, useReducedMotion } from "framer-motion"
 import { Dartboard } from "@/components/dartboard"
 import { useT } from "@/components/i18n-provider"
@@ -142,13 +142,6 @@ export function HeroBoard({ className }: { className?: string }) {
       controls.start({ scale: [1, 0.985, 1], transition: { delay: 0.26, duration: 0.3, times: [0, 0.35, 1] } })
     }
   }
-
-  // Opening moment: the first dart of the visit lands in treble 20.
-  useEffect(() => {
-    const timer = setTimeout(() => throwAt(3, -(RADIUS.trebleInner + RADIUS.trebleOuter) / 2), reduceMotion ? 0 : 450)
-    return () => clearTimeout(timer)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
   const handleClick = (e: MouseEvent<HTMLDivElement>) => {
     const rect = boardRef.current?.getBoundingClientRect()

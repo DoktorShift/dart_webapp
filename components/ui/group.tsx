@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils"
 // An inset grouped list, like iOS Settings: a small title, rows in a rounded card, a footer.
 export function Group({ title, footer, className, children }: { title?: string; footer?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <section className={cn("mt-8 first:mt-6", className)}>
-      {title && <h2 className="mb-2 px-4 text-[0.8125rem] text-muted-foreground">{title}</h2>}
+    <section className={cn("night-group mt-6 first:mt-5", className)}>
+      {title && <h2 className="night-label mb-2">{title}</h2>}
       <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">{children}</div>
       {footer && <p className="mt-2 px-4 text-[0.8125rem] text-muted-foreground">{footer}</p>}
     </section>

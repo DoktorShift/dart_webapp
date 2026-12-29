@@ -1,8 +1,8 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { ArchiveRestore, AppWindow, Info, Settings, Smartphone } from "lucide-react"
-import { Avatar } from "@/components/ui/avatar"
+import { ArchiveRestore, AppWindow, Info, Smartphone } from "lucide-react"
+import { Emblem } from "@/components/night/kit"
 import { Button } from "@/components/ui/button"
 import { Group } from "@/components/ui/group"
 import { ListRow } from "@/components/ui/list-row"
@@ -22,9 +22,9 @@ function DeviceCard() {
   const leader = useMemo(() => computeStandings(matches, { sortBy: "wins", minGames: 1 }).ranked.find((s) => s.wins > 0) ?? null, [matches])
 
   return (
-    <section aria-labelledby="guest-name" className="mt-6 rounded-2xl border border-border bg-card px-4 py-4">
+    <section aria-labelledby="guest-name" className="mt-2 py-4">
       <div className="flex items-center gap-4">
-        <Avatar seed="blueline-guest" size={64} />
+        <Emblem name="friends" className="size-20" />
         <div className="min-w-0">
           <h2 id="guest-name" className="text-xl font-semibold leading-tight">
             {t.profile.guest.name}
@@ -102,7 +102,6 @@ export function GuestProfile() {
         {/* Areas' rows that work without a profile too (registry "profile.rows", "profile.account"). */}
         <SlotItems list="profile.rows" props={() => ({})} />
         <SlotItems list="profile.account" props={() => ({})} />
-        <ListRow icon={Settings} iconTone="gray" title={t.settings.title} onClick={() => nav.push(SCREENS.settings)} />
         <ListRow icon={Info} iconTone="blue" title={t.nav.about} onClick={() => nav.push(SCREENS.about)} />
       </Group>
 

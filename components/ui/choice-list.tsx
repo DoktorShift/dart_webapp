@@ -53,7 +53,7 @@ export function ChoiceList<T extends string>({
               <span className="block leading-snug">{option.title}</span>
               {option.subtitle && <span className="mt-0.5 block text-[0.8125rem] leading-snug text-muted-foreground">{option.subtitle}</span>}
             </span>
-            <Check className={cn("h-5 w-5 shrink-0 text-primary", !checked && "invisible")} aria-hidden="true" />
+            <Check className={cn("night-check h-5 w-5 shrink-0 text-primary", !checked && "invisible")} aria-hidden="true" />
           </button>
         )
       })}

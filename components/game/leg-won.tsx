@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion"
 import { History, Undo2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Emblem } from "@/components/night/kit"
 import { ConfettiBurst } from "@/components/game/confetti-burst"
 import { useT } from "@/components/i18n-provider"
 import { dartLabel, perfectLegDarts, playsSets, setScore, type MatchState } from "@/lib/game/engine"
@@ -52,9 +53,10 @@ export function LegWonCard({
         initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 40, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ type: "spring", stiffness: 420, damping: 34 }}
-        className="relative z-10 w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl"
+        className="night-surface relative z-10 max-h-full w-full max-w-md overflow-auto rounded-3xl border border-border p-6 shadow-2xl"
       >
-        <p className="text-[0.9375rem] font-medium text-primary">{legName(t, state, state.legResults.length - 1)}</p>
+        <Emblem name={state.config.type} className="float-right ml-2 size-16 short:hidden" />
+        <p className="night-label">{legName(t, state, state.legResults.length - 1)}</p>
         <h2 id="leg-won-title" className={cn("mt-1 font-display text-4xl font-semibold tracking-tight", perfect && "text-warning")}>
           {perfect ? `${t.leg.perfect(perfect)}!` : newSet ? t.leg.winsSet(winner.name) : t.leg.wins(winner.name)}
         </h2>

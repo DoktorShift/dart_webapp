@@ -1,5 +1,7 @@
 "use client"
 
+import { hasStoredTournament } from "@/lib/tournaments/store"
+import { useStored } from "@/lib/storage/hooks"
 import { lazyScreen } from "@/components/nav/lazy-screen"
 import type { SavedMatch } from "@/lib/game/types"
 import type { SlotListProps } from "@/lib/shell/registry"
@@ -23,4 +25,12 @@ export function TournamentGate({ match }: SlotListProps["game.attachments"]) {
 export function TournamentResultGate({ match, placement }: SlotListProps["result.actions"]) {
   const extra = tournamentGame(match)
   return extra ? <ReportRow extra={extra} placement={placement} /> : null
+}
+
+const CalledBoard = lazyScreen<object>(() => import("@/components/tournaments/called-board"))
+const hasEvents = () => hasStoredTournament().catch(() => false)
+
+export function CallGate() {
+  const [present] = useStored("objects", hasEvents)
+  return present ? <CalledBoard /> : null
 }

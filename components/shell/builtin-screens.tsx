@@ -10,7 +10,7 @@ import { SCREENS, registerScreen } from "@/lib/shell/registry"
 // placeholder with the right title for every screen an area will fill in later. An area replaces
 // a placeholder by registering the same id (see components/shell/extensions.ts).
 
-registerScreen(SCREENS.settings, { title: (t) => t.settings.title, largeTitle: false, Component: SettingsEntry })
+registerScreen(SCREENS.settings, { title: (t) => t.settings.title, Component: SettingsEntry })
 registerScreen(SCREENS.about, { title: (t) => t.nav.about, largeTitle: false, Component: AboutScreen })
 registerScreen(SCREENS.privacy, { title: (t) => PRIVACY[t.lang === "de" ? "de" : "en"].title, largeTitle: false, Component: PrivacyScreen })
 

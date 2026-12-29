@@ -58,6 +58,10 @@ export async function loadStoredTournament(tournament: string): Promise<StoredTo
   return (await dbGet<StoredTournament>("objects", objectId(tournament))) ?? null
 }
 
+export async function hasStoredTournament() {
+  return (await dbKeys("objects")).some(id => id.startsWith(TOURNAMENT_OBJECT_PREFIX))
+}
+
 export async function storedTournaments(): Promise<StoredTournament[]> {
   const ids = (await dbKeys("objects")).filter((id) => id.startsWith(TOURNAMENT_OBJECT_PREFIX))
   const found = await Promise.all(ids.map((id) => dbGet<StoredTournament>("objects", id)))

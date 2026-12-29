@@ -34,12 +34,12 @@ function Key({
       aria-label={label}
       aria-pressed={tone === "selected" ? true : undefined}
       className={cn(
-        "flex min-h-0 min-w-0 touch-manipulation select-none items-center justify-center rounded-xl font-semibold transition-[transform,background-color,opacity] duration-75 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-35",
+        "flex min-h-0 min-w-0 touch-manipulation select-none items-center justify-center rounded-[.6rem] font-semibold transition-[transform,background-color,opacity] duration-75 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-35",
         "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
         tone === "plain" && "bg-key text-foreground shadow-[0_1px_0_hsl(var(--key-shadow))] active:bg-key-pressed",
         tone === "quiet" && "bg-key-quiet text-muted-foreground shadow-[0_1px_0_hsl(var(--key-shadow))] active:bg-key-pressed",
-        tone === "accent" && "bg-primary text-primary-foreground active:bg-primary/80",
-        tone === "selected" && "bg-primary text-primary-foreground ring-2 ring-primary/40",
+        tone === "accent" && "bg-blue-700 text-white active:bg-blue-800",
+        tone === "selected" && "bg-blue-700 text-white ring-2 ring-primary/40",
         className,
       )}
     >

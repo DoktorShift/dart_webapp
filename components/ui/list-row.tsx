@@ -26,7 +26,7 @@ const TONES: Record<RowTone, string> = {
 
 function RowIcon({ icon: Icon, tone = "blue" }: { icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>; tone?: RowTone }) {
   return (
-    <span className={cn("flex h-7.5 w-7.5 shrink-0 items-center justify-center rounded-lg text-white", TONES[tone])}>
+    <span className={cn("flex h-7.5 w-7.5 shrink-0 items-center justify-center night-row-icon rounded-lg text-white", TONES[tone])}>
       <Icon className="h-4.5 w-4.5" aria-hidden />
     </span>
   )

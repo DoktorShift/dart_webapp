@@ -12,7 +12,6 @@ import { useNav } from "@/components/nav/nav-context"
 import { useAreaT } from "@/components/i18n-provider"
 import { PROFILE_TEXTS } from "@/lib/i18n/features/profile.screens"
 import { PublicProfileView } from "@/components/profile/public-view"
-import { offerSeat } from "@/components/profile/seat-handoff"
 import { ShareSheet } from "@/components/profile/share-sheet"
 import { usePublicProfile } from "@/components/profile/use-profile"
 import { loadLastGame } from "@/lib/game/storage"
@@ -39,8 +38,9 @@ export default function PublicScreen({ params }: ScreenProps) {
   const incoming = !!friends && findFriend(friends, address.pubkey)?.state === "received"
 
   const addToGame = (name: string | null) => {
-    offerSeat({ name: seatName(name ?? ""), pubkey: address.pubkey })
-    nav.openSetup(loadLastGame()?.type ?? "x01")
+    nav.openSetup(loadLastGame()?.type ?? "x01", {
+      offeredSeat: { name: seatName(name ?? ""), pubkey: address.pubkey },
+    })
   }
 
   return (

@@ -94,12 +94,16 @@ export function WatchSheet({ open, onClose, match, view, start }: SheetProps) {
   const t = useT()
   const tx = useAreaT(LIVE_TEXTS)
   const xshort = useMediaQuery(XSHORT)
-  const started = useStarted(open, start)
+  const [revealed, setRevealed] = useState(false)
+  useEffect(() => { if (!open) setRevealed(false) }, [open])
+  const started = useStarted(open && revealed, start)
   const game = `${modeName(t, match.config.modeId, match.config.modeName)}, ${match.config.players.map((p) => p.name).join(" – ")}`
   return (
-    <Sheet open={open} onOpenChange={(next) => !next && onClose()} title={tx.watchSheet.title} description={xshort ? undefined : tx.watchSheet.description}>
+    <Sheet open={open} onOpenChange={(next) => !next && onClose()} title={tx.watchSheet.title} description={xshort && revealed ? undefined : tx.watchSheet.description}>
       <div className="min-h-0 overflow-y-auto overscroll-contain">
-        {view && started.state === "ready" ? (
+        {!revealed ? (
+          <Button className={primary} onClick={() => setRevealed(true)}>{t.night.showCode}</Button>
+        ) : view && started.state === "ready" ? (
           <SheetCode
             value={linkFor("watch", view.watch)}
             label={tx.watchSheet.qrLabel}

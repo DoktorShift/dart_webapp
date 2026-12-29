@@ -1,5 +1,6 @@
 "use client"
 
+import { ShirtMark } from "@/components/night/kit"
 import { useEffect, useId, useMemo, useState } from "react"
 import { AVATAR_SECTORS, avatarDrawing, safeImageUrl } from "@/lib/shell/avatar"
 import { cn } from "@/lib/utils"
@@ -79,10 +80,10 @@ export function Avatar({
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
-      className={cn("relative inline-flex shrink-0 overflow-hidden rounded-full bg-secondary", className)}
+      className={cn("relative inline-flex shrink-0", (!name || state === "loaded") && "overflow-hidden rounded-full bg-secondary", className)}
       style={{ width: size, height: size }}
     >
-      <Drawing seed={seed} name={name} />
+      {name ? <ShirtMark name={name} className="size-full" /> : <Drawing seed={seed} />}
       {url && state !== "failed" && (
         // Remote profile pictures: next/image would proxy or optimise them; here they load as they are.
         // eslint-disable-next-line @next/next/no-img-element

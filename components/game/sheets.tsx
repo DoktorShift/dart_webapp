@@ -3,6 +3,8 @@
 import { useState, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { ChoiceRow } from "@/components/ui/group"
+import { Calculator, History, RotateCcw, UserMinus, Volume2 } from "lucide-react"
+import { Emblem } from "@/components/night/kit"
 import { Sheet } from "@/components/ui/sheet"
 import { LegVisits, playedLegs } from "@/components/game/visit-list"
 import { GamePreferences } from "@/components/game-preferences"
@@ -177,6 +179,7 @@ export function OptionsSheet({
   match,
   settings,
   onSettingsChange,
+  onHistory,
   onRestartLeg,
   onRetire,
 }: {
@@ -186,13 +189,14 @@ export function OptionsSheet({
   match: SavedMatch
   settings: AppSettings
   onSettingsChange: (settings: AppSettings) => void
+  onHistory: () => void
   onRestartLeg: () => void
   onRetire: (player: number) => void
 }) {
   const t = useT()
   const [view, setView] = useState<OptionsView>("main")
   const players = state.config.players
-  // Entries areas added (lib/shell/registry.ts, game menu items), after the game's own.
+  // Game sharing actions registered by the available features.
   useRegistryVersion()
   const extraItems = getGameMenuItems()
   const change = (next: boolean) => {
@@ -201,7 +205,7 @@ export function OptionsSheet({
   }
 
   const texts = t.sheets.options
-  const title = view === "leaving" ? texts.leavingTitle : view === "restart" ? texts.restartTitle(legName(t, state)) : texts.title
+  const title = view === "leaving" ? texts.leavingTitle : view === "restart" ? texts.restartTitle(legName(t, state)) : t.night.menu
   const description =
     view === "leaving" ? texts.leavingDescription : view === "restart" ? texts.restartDescription : `${rulesSummary(t, state.config)}.`
 
@@ -210,56 +214,39 @@ export function OptionsSheet({
       {view === "main" && (
         <>
           <div className="min-h-0 overflow-y-auto overscroll-contain">
-            <div className={card}>
-              {state.config.type === "x01" && (
-                <ChoiceRow
-                  title={t.game.entry}
-                  options={[
-                    { value: "dart", label: t.game.perDart },
-                    // Totals start with a new visit.
-                    { value: "visit", label: t.game.perVisit, disabled: state.visitDarts.length > 0 },
-                  ]}
-                  value={settings.entryMode}
-                  onChange={(entryMode) => onSettingsChange({ ...settings, entryMode })}
-                />
-              )}
-              <GamePreferences
-                settings={settings}
-                onSettingsChange={onSettingsChange}
-                showAskAtDouble={state.config.type === "x01" && state.config.doubleOut && settings.entryMode === "visit"}
-              />
-            </div>
-            <div className={cn(card, "mt-3")}>
-              <button type="button" onClick={() => setView("restart")} className={cn(rowButton, "text-primary")}>
-                {texts.restartLeg}
-              </button>
-              {state.active.filter(Boolean).length > 1 && (
-                <button type="button" onClick={() => setView("leaving")} className={cn(rowButton, "text-primary")}>
-                  {texts.playerLeaves}
-                </button>
-              )}
-            </div>
             {extraItems.length > 0 && (
-              <section className="mt-4" aria-label={texts.devices}>
-                <h3 className="mb-1.5 px-1 text-[0.8125rem] text-muted-foreground">{texts.devices}</h3>
-                <div className={card}>
-                  {extraItems.map(({ id, label, icon: Icon, onSelect }) => (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => {
-                        change(false)
-                        onSelect({ match })
-                      }}
-                      className={cn(rowButton, "gap-3 text-primary")}
-                    >
-                      {Icon && <Icon className="h-5 w-5 shrink-0" aria-hidden />}
-                      {label(t)}
-                    </button>
-                  ))}
-                </div>
+              <section className="night-pick mb-5" aria-label={texts.devices}>
+                {extraItems.map(({ id, label, icon: Icon, onSelect }) => {
+                  const action = id === "live.watch" ? "watch" : id === "live.players" ? "join" : id === "live.handoff" ? "move" : null
+                  return <button key={id} type="button" onClick={() => { change(false); onSelect({ match }) }}>
+                    {action === "join" ? <span className="night-pair"><Emblem name="friends" /><Emblem name="green" /></span>
+                      : action ? <Emblem name={action} /> : Icon && <Icon aria-hidden />}
+                    <strong>{action ? t.night[action] : label(t)}</strong>
+                  </button>
+                })}
               </section>
             )}
+            <h3 className="night-label">{t.night.board}</h3>
+            {state.config.type === "x01" && (
+              <details className="night-fold">
+                <summary><Calculator />{t.game.entry}<small>{settings.entryMode === "dart" ? t.game.perDart : t.game.perVisit}</small></summary>
+                <ChoiceRow title={t.game.entry} options={[
+                  { value: "dart", label: t.game.perDart },
+                  { value: "visit", label: t.game.perVisit, disabled: state.visitDarts.length > 0 },
+                ]} value={settings.entryMode} onChange={(entryMode) => onSettingsChange({ ...settings, entryMode })} />
+              </details>
+            )}
+            <details className="night-fold">
+              <summary><Volume2 />{t.night.sound}</summary>
+              <GamePreferences settings={settings} onSettingsChange={onSettingsChange}
+                showAskAtDouble={state.config.type === "x01" && state.config.doubleOut && settings.entryMode === "visit"} />
+            </details>
+            <button type="button" className="night-line" onClick={onHistory}><History />{t.night.history}</button>
+            <h3 className="night-label mt-5">{t.night.match}</h3>
+            {state.active.filter(Boolean).length > 1 && (
+              <button type="button" onClick={() => setView("leaving")} className="night-line"><UserMinus />{texts.playerLeaves}</button>
+            )}
+            <button type="button" onClick={() => setView("restart")} className="night-line"><RotateCcw />{texts.restartLeg}</button>
           </div>
           <p className="mt-3 shrink-0 px-1 text-[0.8125rem] text-muted-foreground">{texts.tip}</p>
           <Button variant="ghost" onClick={() => change(false)} className={cn(secondary, "mt-2 w-full shrink-0")}>

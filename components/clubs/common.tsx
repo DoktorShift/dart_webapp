@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react"
 import { RefreshCw } from "lucide-react"
+import { Emblem } from "@/components/night/kit"
 import { Avatar } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { useAreaT, useT } from "@/components/i18n-provider"
@@ -109,11 +110,11 @@ export function ClubHeader({ view, subtitle }: { view: ClubView; subtitle?: stri
   const tx = useAreaT(CLUBS_TEXTS)
   const info = view.info
   return (
-    <section className="mt-6 rounded-2xl border border-border bg-card px-4 py-4">
+    <section className="mt-3 border-b border-border py-4">
       <div className="flex items-center gap-4">
-        <Avatar seed={view.id} name={info?.name ?? undefined} src={info?.picture} size={64} />
+        {info?.picture ? <Avatar seed={view.id} name={info.name} src={info.picture} size={68} /> : <Emblem name="clubs" className="size-[4.5rem]" />}
         <div className="min-w-0">
-          <h2 className="text-xl font-semibold leading-tight wrap-anywhere">{info?.name ?? tx.unnamed}</h2>
+          <h2 className="font-display text-3xl font-semibold leading-tight wrap-anywhere">{info?.name ?? tx.unnamed}</h2>
           {subtitle && <p className="mt-0.5 text-[0.9375rem] leading-snug text-muted-foreground wrap-anywhere">{subtitle}</p>}
         </div>
       </div>

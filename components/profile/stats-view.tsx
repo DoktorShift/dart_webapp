@@ -168,7 +168,7 @@ export function StatsView({ matches, playerKey, aliases, sameAs, share }: { matc
 
       {summary && valueText ? (
         <>
-          <section className="mt-4 rounded-2xl border border-border bg-card px-4 py-3">
+          <section className="night-surface mt-4 rounded-2xl border border-border px-4 py-4">
             <p className="text-[1.0625rem] font-semibold leading-snug wrap-anywhere">{p.sentence(valueText, periodText)}</p>
             {beforeText && (
               <p className="mt-0.5 text-[0.9375rem] leading-snug">

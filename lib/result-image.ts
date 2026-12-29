@@ -21,7 +21,7 @@ export const HEIGHT = 1350
 export const PAD = 72
 
 export const COLORS = {
-  background: "#050a18",
+  background: "#0a1321",
   glow: "rgba(29, 78, 216, 0.38)",
   card: "rgba(255, 255, 255, 0.05)",
   line: "rgba(255, 255, 255, 0.1)",
@@ -245,12 +245,14 @@ export function closeCard(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext
   return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("The picture could not be made"))), "image/png"))
 }
 
-export async function renderResultImage(model: ResultImage, iconSrc: string): Promise<Blob> {
+export async function renderResultImage(model: ResultImage, iconSrc: string, trophySrc?: string): Promise<Blob> {
   const { canvas, ctx, fonts } = await openCard(model.brand, model.date, iconSrc)
   const inner = WIDTH - PAD * 2
 
   // Who won, and how.
-  drawTrophy(ctx, WIDTH / 2, 200, 120)
+  const cup = trophySrc ? await loadImage(trophySrc).catch(() => null) : null
+  if (cup) ctx.drawImage(cup, WIDTH / 2 - 95, 155, 190, 190)
+  else drawTrophy(ctx, WIDTH / 2, 200, 120)
   ctx.textAlign = "center"
   ctx.textBaseline = "alphabetic"
   ctx.fillStyle = COLORS.text

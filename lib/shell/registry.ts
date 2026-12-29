@@ -149,6 +149,8 @@ export interface ShellNavigator {
 // Game setup as an area opens it: these seats instead of the last game's players, and initial
 // values of config.extras by area id ("setup.extras" below). Players can change both in setup.
 export interface SetupPreset {
+  pickPlayers?: boolean
+  offeredSeat?: SetupSeat
   players?: readonly SetupSeat[]
   extras?: Readonly<Record<string, unknown>>
   // What setup's back button says: the screen it was opened from (a club's name).

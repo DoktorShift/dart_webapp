@@ -1,7 +1,9 @@
 "use client"
 
-import { useLayoutEffect, useMemo, useRef, useState } from "react"
+import { lazy, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { motion, useReducedMotion } from "framer-motion"
+import { slotLabel } from "@/components/game/visit-panel"
+import { Emblem } from "@/components/night/kit"
 import { ChartColumn, CircleEllipsis, History, RotateCcw, Share, Trophy, Undo2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Menu } from "@/components/ui/menu"
@@ -11,7 +13,8 @@ import { SHORT, SPLIT, XSHORT, useMediaQuery } from "@/components/common/use-med
 import { useT } from "@/components/i18n-provider"
 import { ConfettiBurst } from "@/components/game/confetti-burst"
 import { PlayerStatsTable, StatsTable, allRows, keyRows, rowValues } from "@/components/game/result-stats"
-import { useShareResult } from "@/components/game/use-share-result"
+import cup from "@/components/night/art/cup.webp"
+import { renderResultImage } from "@/lib/result-image"
 import { SlotItems } from "@/components/shell/slot-items"
 import { legsWonInGame, perfectLegDarts, playsSets, type MatchState } from "@/lib/game/engine"
 import { legName } from "@/lib/game/words"
@@ -140,6 +143,8 @@ function ShortPieces({ match, only }: PiecesProps) {
 // One fixed screen worth a screenshot: the winner, the key numbers per player, then Rematch.
 // Everything else is a small tap away: the full statistics, sharing a picture of the result,
 // the visits, the leaderboard. Undo (the winning dart was wrong) and Done sit in the top bar.
+const PictureSheet = lazy(() => import("@/components/profile/share-image-sheet").then(m => ({ default: m.ShareImageSheet })))
+
 export function MatchResult({ state, match, onRematch, onNewGame, onHome, onLeaderboard, onUndo, onReview }: MatchResultProps) {
   const t = useT()
   const reduceMotion = useReducedMotion()
@@ -181,20 +186,27 @@ export function MatchResult({ state, match, onRematch, onNewGame, onHome, onLead
     }),
     [state, t, title, subtitle, badges],
   )
-  const share = useShareResult(picture, `${t.result.shareText(`${title}: ${subtitle}`)} ${SITE.url}`)
+  const finish = state.legResults.at(-1)?.lastVisit
+  const [preview, setPreview] = useState(false)
+  const share = () => setPreview(true)
+  const drawPicture = useCallback(() => renderResultImage(picture, "/icon/192", cup.src), [picture])
 
   const hero = (
     <motion.div
       initial={reduceMotion ? false : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: [0.2, 0.8, 0.3, 1] }}
-      className="text-center split:text-left"
+      className="night-winner"
     >
-      <Trophy className="mx-auto h-[clamp(1.75rem,5dvh,3.25rem)] w-auto text-amber-500 split:mx-0" aria-hidden="true" />
+      <Emblem name="tournaments" />
+      <p className="night-label">{subtitle}</p>
       <h1 id="result-title" className="mt-1.5 font-display text-[clamp(2.25rem,6.5dvh,4rem)] font-semibold leading-none tracking-tight">
         <FitText minScale={0.55}>{title}</FitText>
       </h1>
-      <p className="mt-1 text-[0.9375rem] text-muted-foreground tablet:text-[1.0625rem]">{subtitle}</p>
+      {finish && <p className="mt-2 font-display text-2xl font-semibold tabular-nums">
+        {finish.darts.map(d => slotLabel(state, d, t)).join("  ")}
+        {state.config.type === "x01" && <span className="ml-1 text-lg text-primary">{finish.darts.length > 0 && " · "}{finish.total}</span>}
+      </p>}
       {badges.map((line) => (
         <p key={line} className="mt-2 inline-block rounded-full bg-warning/15 px-3 py-1 text-[0.9375rem] font-semibold text-warning">
           {line}
@@ -218,11 +230,12 @@ export function MatchResult({ state, match, onRematch, onNewGame, onHome, onLead
         </Button>
       ) : (
         <div className="grid grid-cols-2 gap-2">
-          <Button onClick={onRematch} className="h-12 min-w-0 gap-1 rounded-2xl px-2 text-[0.9375rem] font-semibold">
+          <Button onClick={share} variant="ghost" className="order-2 h-11 min-w-0 gap-1 px-1 text-primary"><Share className="size-4" />{t.result.share}</Button>
+          <Button onClick={onRematch} className="col-span-2 h-12 min-w-0 gap-1 rounded-2xl px-2 text-[0.9375rem] font-semibold">
             <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
             {t.result.rematch}
           </Button>
-          <Button variant="secondary" onClick={onNewGame} className="h-12 min-w-0 rounded-2xl px-2 text-[0.9375rem] font-semibold text-primary">
+          <Button variant="ghost" onClick={onNewGame} className="order-3 h-11 min-w-0 rounded-2xl px-2 text-[0.9375rem] font-semibold text-primary">
             {t.result.newGame}
           </Button>
         </div>
@@ -233,8 +246,12 @@ export function MatchResult({ state, match, onRematch, onNewGame, onHome, onLead
 
   // Fits one screen like the game itself: stacked on phones, side by side in landscape.
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="result-title" className="absolute inset-0 z-40 overflow-hidden bg-background">
+    <div role="dialog" aria-modal="true" aria-labelledby="result-title" className="night-surface absolute inset-0 z-40 overflow-hidden">
       <ConfettiBurst />
+      {preview && <Suspense fallback={null}>
+        <PictureSheet open={preview} onOpenChange={setPreview} make={drawPicture} fileName="blueline-darts.png"
+          title={`${t.result.shareText(`${title}: ${subtitle}`)} ${SITE.url}`} />
+      </Suspense>}
       <div className="relative z-10 mx-auto flex h-full max-w-2xl flex-col px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-[env(safe-area-inset-top)] split:max-w-5xl split:pl-[max(env(safe-area-inset-left),1rem)] split:pr-[max(env(safe-area-inset-right),1rem)]">
         <header className="flex h-11 shrink-0 items-center justify-between">
           <Button variant="ghost" onClick={onUndo} aria-label={t.common.undoLastDart} className="-ml-3 h-11 gap-1.5 px-3 text-[1.0625rem] font-normal text-primary">

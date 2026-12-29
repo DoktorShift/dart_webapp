@@ -7,12 +7,12 @@ import { useFriends } from "@/components/friends/use-friends"
 import { byState } from "@/lib/friends/model"
 import type { TabId } from "@/lib/shell/nav"
 
-// The requests waiting for an answer, on the Profile tab's symbol: the person sees them from any
+// The requests waiting for an answer, on the Players tab's symbol: the person sees them from any
 // tab, as a tab bar badge is meant to be seen.
 export default function FriendsTabBadge({ tab, id }: { tab: TabId; id: string }) {
   const tx = useAreaT(FRIENDS_TEXTS)
   const { friends } = useFriends()
-  if (tab !== "profile" || !friends) return null
+  if (tab !== "friends" || !friends) return null
   const requests = byState(friends, "received").length
   return <CountBadge count={requests} label={tx.card.requests(requests)} id={id} />
 }

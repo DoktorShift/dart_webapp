@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { ChartColumn, Eye, FileOutput, Info, Settings, Share, Wrench } from "lucide-react"
+import { ChartColumn, Eye, FileOutput, Info, Share, Wrench } from "lucide-react"
 import { Group } from "@/components/ui/group"
 import { ListRow } from "@/components/ui/list-row"
 import { NavBarItems, NavIconButton } from "@/components/nav/nav-bar-items"
@@ -110,11 +110,12 @@ function OwnProfileView({ own, onSignOut, onDelete }: { own: OwnProfile; onSignO
         <SlotItems list="profile.rows" props={() => ({})} />
       </Group>
 
-      <Group title={h.account}>
+      <details className="night-fold mt-5">
+        <summary>{t.night.account}</summary>
+      <Group>
         <SlotItems list="profile.account" props={() => ({})} />
         <ListRow icon={FileOutput} iconTone="teal" title={tx.history.title} subtitle={tx.history.row} onClick={() => setHistoryOpen(true)} />
         <ListRow icon={Eye} iconTone="purple" title={t.profile.titles.visibility} subtitle={card.loaded ? (card.enabled ? tx.visibility.rowEveryone : tx.visibility.rowNone) : undefined} onClick={() => nav.push(PROFILE_SCREENS.visibility)} />
-        <ListRow icon={Settings} iconTone="gray" title={t.settings.title} onClick={() => nav.push(SCREENS.settings)} />
         <ListRow icon={Info} iconTone="blue" title={t.nav.about} onClick={() => nav.push(SCREENS.about)} />
         <ListRow icon={Wrench} iconTone="gray" title={t.profile.titles.advanced} onClick={() => nav.push(PROFILE_SCREENS.advanced)} />
       </Group>
@@ -125,6 +126,7 @@ function OwnProfileView({ own, onSignOut, onDelete }: { own: OwnProfile; onSignO
         <ListRow title={tx.deleteProfile.row} destructive onClick={onDelete} />
       </Group>
 
+      </details>
       <ShareSheet open={shareOpen} onOpenChange={setShareOpen} pubkey={session.pubkey} name={name} writeRelays={own.events ? ownRelaySettings(own.events).write : []} />
       <EditSheet key={edit.round} own={own} open={edit.open} onOpenChange={(open) => setEdit((e) => ({ ...e, open }))} />
       <HistorySheet own={own} open={historyOpen} onOpenChange={setHistoryOpen} />

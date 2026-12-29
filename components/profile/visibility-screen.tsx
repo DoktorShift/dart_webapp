@@ -55,7 +55,7 @@ function Visibility({ own }: { own: OwnProfile }) {
     <>
       <p className="mt-2 text-[1.0625rem] leading-snug text-muted-foreground">{v.intro}</p>
       <section className="mt-6">
-        <h2 className="mb-2 px-4 text-[0.8125rem] text-muted-foreground">{v.label}</h2>
+        <h2 className="mb-2 night-label">{v.label}</h2>
         <ChoiceList
           label={v.label}
           options={[
@@ -69,7 +69,7 @@ function Visibility({ own }: { own: OwnProfile }) {
         {busy && (
           <InlineStatus className="mt-2">{v.saving}</InlineStatus>
         )}
-        {footer && <p className="mt-2 px-4 text-[0.8125rem] text-muted-foreground">{footer}</p>}
+        {footer && <p className="mt-2 night-label">{footer}</p>}
       </section>
       {card.outdated && own.session.kind !== "local" && (
         <Button variant="secondary" disabled={busy} onClick={() => void run(card.refresh)} className="mt-3 h-11 w-full rounded-xl text-[1.0625rem] text-primary">
@@ -83,8 +83,8 @@ function Visibility({ own }: { own: OwnProfile }) {
         </InlineStatus>
       )}
       <section className="mt-8">
-        <h2 className="px-4 text-[0.8125rem] text-muted-foreground">{v.preview}</h2>
-        <p className="mt-1 px-4 text-[0.8125rem] text-muted-foreground">{v.previewHint}</p>
+        <h2 className="night-label">{v.preview}</h2>
+        <p className="mt-1 night-label">{v.previewHint}</p>
         <PublicProfileView pubkey={own.session.pubkey} own preview state={published} />
       </section>
     </>

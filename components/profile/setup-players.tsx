@@ -1,10 +1,9 @@
 "use client"
 
-import { lazy, Suspense, useEffect } from "react"
+import { lazy, Suspense } from "react"
 import { QrCode } from "lucide-react"
 import { useAreaT, useT } from "@/components/i18n-provider"
 import { PROFILE_TEXTS } from "@/lib/i18n/features/profile.screens"
-import { takeOfferedSeat } from "@/components/profile/seat-handoff"
 import { SetupSheetRow } from "@/components/profile/setup-row"
 import { useSession } from "@/lib/profile/session"
 import type { SetupPlayersProps } from "@/lib/shell/registry"
@@ -20,13 +19,6 @@ const ProfileSeats = lazy(() => import("@/components/profile/setup-profile"))
 
 export default function SetupPlayers({ players, canAdd, addPlayer, replacePlayers }: SetupPlayersProps) {
   const session = useSession()
-  // A player brought along from their profile ("Zum Spiel hinzufügen") takes a seat as setup opens.
-  useEffect(() => {
-    const seat = takeOfferedSeat()
-    if (seat?.name && canAdd && !players.some((p) => p.pubkey === seat.pubkey)) addPlayer(seat)
-    // Once, as setup shows; the seats of that moment are the ones to check.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
   return (
     <>
       <ScanPlayer players={players} canAdd={canAdd} addPlayer={addPlayer} />

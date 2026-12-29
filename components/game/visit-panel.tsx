@@ -109,7 +109,7 @@ export function VisitPanel({ state, typedTotal, correction, onSelectSlot, onCorr
     <div
       className={cn(
         "rounded-2xl border bg-card/70 px-3 py-2 short:py-1.5 xshort:py-1 tablet:px-4 tablet:py-3",
-        correction ? "border-warning/60" : "border-border",
+        correction ? "border-warning/60" : "border-transparent bg-transparent",
       )}
     >
       <div className="flex min-h-7 items-center justify-between gap-3 text-[0.9375rem] xshort:min-h-6 tablet:text-[1.125rem]">
@@ -217,7 +217,9 @@ export function VisitPanel({ state, typedTotal, correction, onSelectSlot, onCorr
             })}
             {visitPoints !== null && (
               <div className="w-14 shrink-0 text-right font-display text-3xl font-semibold tabular-nums tablet:w-20 tablet:text-5xl">
-                {visitPoints}
+                {ghost && !darts.length && !reviewing
+                  ? <><span className="block font-sans text-[.66rem] font-semibold leading-none text-muted-foreground">{t.visit.checkout}</span>{remaining}</>
+                  : visitPoints}
               </div>
             )}
           </>

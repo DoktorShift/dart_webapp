@@ -27,10 +27,10 @@ export function Sheet({
 }) {
   return (
     <Drawer open={open} onOpenChange={onOpenChange} dismissible={dismissible} shouldScaleBackground={false}>
-      <DrawerContent handle={dismissible} className={cn("mx-auto max-h-[92dvh] max-w-lg border-border xshort:h-dvh xshort:max-h-dvh xshort:rounded-none", className)}>
+      <DrawerContent handle={dismissible} className={cn("night-sheet mx-auto max-h-[92dvh] max-w-lg border-border xshort:h-dvh xshort:max-h-dvh xshort:rounded-none", className)}>
         <div className="flex min-h-0 flex-col px-4 pb-[max(env(safe-area-inset-bottom),1rem)]">
           <DrawerHeader className="px-0 text-left">
-            <DrawerTitle className="text-xl">{title}</DrawerTitle>
+            <DrawerTitle className="font-display text-3xl">{title}</DrawerTitle>
             {description && <DrawerDescription className="text-[0.9375rem]">{description}</DrawerDescription>}
           </DrawerHeader>
           {children}

@@ -81,9 +81,9 @@ export default function PaymentsScreen() {
           {!can.receive && <InlineStatus className="mt-3">{p.wallet.cantReceive}</InlineStatus>}
         </>
       ) : (
-        <section className="mt-6 flex flex-col items-center rounded-2xl border border-border bg-card px-4 pb-3 pt-6 text-center">
+        <section className="mt-4 flex flex-col items-center border-b border-border px-3 pb-5 pt-4 text-center">
           <PaymentSignet size="large" label={p.signet} />
-          <h2 className="mt-4 text-xl font-semibold leading-tight">{p.intro.title}</h2>
+          <h2 className="mt-4 font-display text-3xl font-semibold leading-tight">{p.intro.title}</h2>
           <p className="mt-2 max-w-sm text-[1.0625rem] leading-snug text-muted-foreground">{p.intro.text}</p>
           <Button onClick={() => nav.push(PAYMENT_SCREENS.connect)} className="mt-5 h-12 w-full max-w-xs rounded-xl text-[1.0625rem] font-semibold">
             {t.payments.connectTitle}

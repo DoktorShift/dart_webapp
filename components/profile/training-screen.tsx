@@ -21,6 +21,7 @@ import { Arrow, Direction } from "@/components/profile/trend"
 import { ShareImageSheet } from "@/components/profile/share-image-sheet"
 import { useTrainingGoals } from "@/components/profile/use-goals"
 import { useOwnProfile, type OwnProfile } from "@/components/profile/use-profile"
+import { Emblem } from "@/components/night/kit"
 import type { GameType } from "@/lib/game/types"
 import { addDays, startOfWeek, startOfYear } from "@/lib/calendar"
 import { formatDate, formatNumber, formatPercent, formatWhen, modeName } from "@/lib/i18n"
@@ -167,7 +168,8 @@ function TrainingView({ own, playerKey }: { own: OwnProfile; playerKey: string }
         {grain === "month" && years.length > 1 && <ChipMenu label={r.year} options={years.map((y) => ({ value: String(y), label: String(y) }))} value={String(year)} onChange={setYear} />}
       </ChipMenus>
 
-      <section className="mt-4 rounded-2xl border border-border bg-card px-4 py-3">
+      <section className="night-surface mt-4 rounded-2xl border border-border px-4 py-3">
+        <Emblem name={mode} className="float-right ml-2 size-16" />
         {month.value !== null ? (
           <>
             <p className="text-[0.8125rem] font-medium text-muted-foreground">{r.month(r.measure[mode], thisName)}</p>

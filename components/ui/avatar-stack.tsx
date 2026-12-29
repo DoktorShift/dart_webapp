@@ -32,7 +32,7 @@ export function AvatarStack({
   const more = people.length - shown.length
   const faces = (
     <>
-      <span className="flex items-center" aria-hidden>
+      <span className="night-fan flex items-center" aria-hidden>
         {shown.map((p, i) => (
           <Avatar key={`${p.seed}-${i}`} seed={p.seed} name={p.name ?? undefined} src={p.src} size={size} className={cn("ring-2 ring-card", i > 0 && "-ml-2")} />
         ))}

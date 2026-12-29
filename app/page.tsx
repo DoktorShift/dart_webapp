@@ -17,7 +17,7 @@ import { TabsLayer } from "@/components/nav/tabs-layer"
 import { replaceUrl, useHistorySync } from "@/components/nav/use-history-sync"
 import { AppSettingsProvider } from "@/components/shell/app-settings"
 import { warmOfflineScreens } from "@/components/shell/lazy"
-import { ClubsRoot, LeaderboardRoot, ProfileRoot, TournamentsRoot } from "@/components/shell/tab-roots"
+import { FriendsRoot, ClubsRoot, LeaderboardRoot, ProfileRoot, TournamentsRoot } from "@/components/shell/tab-roots"
 import "@/components/shell/extensions"
 import { useT } from "@/components/i18n-provider"
 import { modeName, type Messages } from "@/lib/i18n"
@@ -69,11 +69,11 @@ function resumeInfo(match: SavedMatch | null, t: Messages): ResumeInfo | null {
         ? c.players.map((p, i) => `${p.name} ${state.points[i]}`).join(", ")
         : c.players.map((p, i) => t.play.resumeOn(p.name, `${state.clockTargets[state.progress[i]] ?? t.common.bull}`)).join(", ")
   const name = modeName(t, c.modeId, c.modeName)
-  return { title: c.legsToWin > 1 ? t.play.resumeLeg(name, legName(t, state)) : name, detail }
+  return { name, thrower: c.players[state.current].name, title: c.legsToWin > 1 ? t.play.resumeLeg(name, legName(t, state)) : name, detail }
 }
 
 const againInfo = (config: MatchConfig | null, t: Messages): AgainInfo | null =>
-  config && { players: config.players.map((p) => p.name).join(", "), rules: rulesSummary(t, config) }
+  config && { name: modeName(t, config.modeId, config.modeName), players: config.players.map((p) => p.name).join(" vs "), rules: rulesSummary(t, config) }
 
 // The first scrollable element of a tab's visible screen, for "tap the open tab to scroll up".
 function scrollTabToTop(tab: TabId, smooth: boolean) {
@@ -367,7 +367,8 @@ export default function DartScorer() {
           />
         ),
       },
-      leaderboard: { title: t.shell.tabs.leaderboard, content: <LeaderboardRoot /> },
+      friends: { title: t.night.players, content: <FriendsRoot /> },
+      leaderboard: { title: t.night.standings, content: <LeaderboardRoot /> },
       clubs: { title: t.shell.tabs.clubs, content: <ClubsRoot /> },
       tournaments: { title: t.shell.tabs.tournaments, content: <TournamentsRoot /> },
       profile: { title: t.shell.tabs.profile, content: <ProfileRoot /> },
@@ -401,7 +402,7 @@ export default function DartScorer() {
 
   let content: ReactNode = null
   if (screen === "setup") {
-    content = <SetupScreen type={setupType} preset={setupPreset} backLabel={setupPreset?.backLabel ?? returnLabel} onBack={() => backToTabs(returnTab)} onStart={startGame} />
+    content = <SetupScreen paused={!!resume} type={setupType} preset={setupPreset} backLabel={setupPreset?.backLabel ?? returnLabel} onBack={() => backToTabs(returnTab)} onStart={startGame} />
   } else if (screen === "game" && match) {
     content = (
       <GameScreen

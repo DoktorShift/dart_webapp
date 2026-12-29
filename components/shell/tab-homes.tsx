@@ -1,7 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { Medal, Users } from "lucide-react"
+import { Emblem } from "@/components/night/kit"
 import { EmptyState } from "@/components/ui/empty-state"
 import { useNav } from "@/components/nav/nav-context"
 import { useRegistryVersion } from "@/components/nav/use-registry"
@@ -27,7 +27,7 @@ function ClubsEmpty() {
   const nav = useNav()
   return (
     <EmptyState
-      icon={Users}
+      art={<Emblem name="clubs" className="size-24" />}
       title={t.shell.clubs.emptyTitle}
       description={t.shell.clubs.emptyText}
       primary={{ label: t.shell.clubs.create, onClick: () => runAction(SCREENS.clubCreate, nav) }}
@@ -41,7 +41,7 @@ function TournamentsEmpty() {
   const nav = useNav()
   return (
     <EmptyState
-      icon={Medal}
+      art={<Emblem name="tournaments" className="size-24" />}
       title={t.shell.tournaments.emptyTitle}
       description={t.shell.tournaments.emptyText}
       primary={{ label: t.shell.tournaments.create, onClick: () => runAction(SCREENS.tournamentCreate, nav) }}

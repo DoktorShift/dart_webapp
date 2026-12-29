@@ -17,7 +17,7 @@ export function PhaseSteps({ steps, label, progress, className }: { steps: reado
         <span className="text-[0.8125rem] text-muted-foreground">{progress(current + 1, steps.length)}</span>
       </div>
       <div aria-hidden="true" className="mt-2 h-1 overflow-hidden rounded-full bg-secondary">
-        <div className="h-full rounded-full bg-primary" style={{ width: `${((current + 1) / steps.length) * 100}%` }} />
+        <div className="h-full rounded-full bg-primary motion-safe:transition-[width]" style={{ width: `${((current + 1) / steps.length) * 100}%` }} />
       </div>
     </div>
   )

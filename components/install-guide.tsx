@@ -66,7 +66,7 @@ function InstallGuide({ qrSvg, onDone }: { qrSvg: string; onDone: () => void }) 
   return (
     <div className="space-y-3">
       {/* This device is chosen for you; the others are one tap away. */}
-      <div role="radiogroup" aria-label={t.install.device} className="grid grid-cols-3 gap-1 rounded-xl bg-secondary/70 p-1">
+      <div role="radiogroup" aria-label={t.install.device} className="night-install grid grid-cols-3 gap-1 rounded-xl bg-secondary/70 p-1">
         {INSTALL_PLATFORMS.map((id) => (
           <button
             key={id}
@@ -80,7 +80,7 @@ function InstallGuide({ qrSvg, onDone }: { qrSvg: string; onDone: () => void }) 
             )}
           >
             {t.install.platforms[id]}
-            {detected === id && <span className="block text-[0.6875rem] font-normal text-muted-foreground">{t.install.thisDevice}</span>}
+            {detected === id && <span className="block text-[0.6875rem] font-medium opacity-90">{t.install.thisDevice}</span>}
           </button>
         ))}
       </div>

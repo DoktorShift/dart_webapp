@@ -1,6 +1,7 @@
 "use client"
 
-import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react"
+import { Broadcast } from "@/components/live/broadcast"
+import { useRef, useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react"
 import { CircleDot, Hourglass, Maximize2, Pause, Trophy, WifiOff, X } from "lucide-react"
 import { ClockScoreboard, CricketScoreboard, X01Scoreboard } from "@/components/game/scoreboards"
 import { slotLabel } from "@/components/game/visit-panel"
@@ -111,7 +112,7 @@ export function MatchView({ followed, actions, compact }: { followed: Followed; 
         <p className="mt-6 text-[0.9375rem] text-muted-foreground">{tx.watch.waiting}</p>
       ) : game?.state ? (
         // On a phone in landscape (xshort) a lower board keeps the current visit above the tab bar.
-        !fullScreen && <Board state={game.state} stale={stale} className={cn("mt-4", compact ? "h-[clamp(11rem,34dvh,20rem)]" : "h-[clamp(13rem,52dvh,30rem)] xshort:h-[clamp(8rem,45dvh,30rem)]")} />
+        !fullScreen && (!compact && config.type === "x01" ? <Broadcast state={game.state} stale={stale} /> : <Board state={game.state} stale={stale} className={cn("mt-4", compact ? "h-[clamp(11rem,34dvh,20rem)]" : "h-[clamp(13rem,52dvh,30rem)] xshort:h-[clamp(8rem,45dvh,30rem)]")} />)
       ) : (
         <div className={cn("transition-opacity", stale && "opacity-50")}>
           <Standing config={config} snapshot={live.content} />
@@ -126,7 +127,8 @@ export function MatchView({ followed, actions, compact }: { followed: Followed; 
             <p className="text-2xl font-semibold leading-tight tablet:text-4xl wrap-anywhere">{rulesSummary(t, config)}</p>
             <Freshness followed={followed} status={status} large />
           </div>
-          <Board state={game.state} stale={stale} className="min-h-0 flex-1" large />
+          {config.type === "x01" ? <Broadcast state={game.state} stale={stale} large /> :
+            <Board state={game.state} stale={stale} className="min-h-0 flex-1" large />}
         </FullScreen>
       )}
     </div>
@@ -147,7 +149,7 @@ function Freshness({ followed, status, large }: { followed: Followed; status: Li
   const Icon = interrupted ? WifiOff : status === "finished" ? Trophy : status === "playing" ? CircleDot : status ? Pause : Hourglass
   return (
     <p className={cn("mt-1 text-[0.9375rem] leading-snug text-muted-foreground", large && "tablet:text-xl")}>
-      <span className={cn("font-medium", interrupted ? "text-warning" : status === "playing" ? "text-danger" : "text-foreground")}>
+      <span className={cn("font-medium", interrupted ? "text-warning" : status === "playing" ? "night-on-air" : "text-foreground")}>
         <Icon className="mr-1.5 inline h-4 w-4 -translate-y-px align-middle" aria-hidden="true" />
         {interrupted ? w.interrupted : status ? w.status[status] : w.connecting}
       </span>
@@ -222,27 +224,28 @@ function Standing({ config, snapshot }: { config: MatchConfig; snapshot: LiveSna
 function FullScreen({ onClose, children }: { onClose: () => void; children: ReactNode }) {
   const t = useT()
   const tx = useAreaT(LIVE_TEXTS)
+  const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose()
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [onClose])
+    const node = dialog.current!
+    node.showModal()
+    return () => node.close()
+  }, [])
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialog}
+      onCancel={onClose}
       aria-label={t.live.titles.watch}
-      className="fixed inset-0 z-50 flex flex-col gap-3 bg-background px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] pl-[max(env(safe-area-inset-left),0.75rem)] pr-[max(env(safe-area-inset-right),0.75rem)] pt-[max(env(safe-area-inset-top),0.5rem)] tablet:gap-5 tablet:px-6"
+      className="night-surface fixed inset-0 z-50 h-dvh max-h-none w-screen max-w-none flex-col gap-3 overflow-y-auto px-3 text-foreground open:flex pb-[max(env(safe-area-inset-bottom),0.75rem)] pl-[max(env(safe-area-inset-left),0.75rem)] pr-[max(env(safe-area-inset-right),0.75rem)] pt-[max(env(safe-area-inset-top),0.5rem)] tablet:px-6 [&>div:first-of-type]:pr-14"
     >
       <button
         type="button"
         onClick={onClose}
         aria-label={tx.watch.closeFullScreen}
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground active:bg-secondary/70"
+        className="absolute right-4 top-[max(env(safe-area-inset-top),0.5rem)] flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground active:bg-secondary/70"
       >
         <X className="h-6 w-6" aria-hidden="true" />
       </button>
       {children}
-    </div>
+    </dialog>
   )
 }

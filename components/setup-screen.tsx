@@ -3,9 +3,13 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react"
 import { Reorder, useDragControls } from "framer-motion"
 import { GripVertical, Minus, Plus, Shuffle, UserRoundCheck } from "lucide-react"
+import { Sheet, SheetActions, SheetBody } from "@/components/ui/sheet"
+import { useMediaQuery } from "@/components/common/use-media-query"
 import { Button } from "@/components/ui/button"
 import { ChoiceRow, Group, SwitchRow } from "@/components/ui/group"
-import { Dartboard, GAME_HIGHLIGHTS } from "@/components/dartboard"
+import { Dart, ModePicker, ShirtMark } from "@/components/night/kit"
+import { Confirm } from "@/components/ui/confirm"
+import { rulesSummary } from "@/lib/game/words"
 import { SlotItems } from "@/components/shell/slot-items"
 import { useT } from "@/components/i18n-provider"
 import { useMatchHistory } from "@/lib/leaderboard"
@@ -34,6 +38,7 @@ interface SetupPlayer {
 interface SetupScreenProps {
   type: GameType
   // Players and extras the area that opened setup brought (a club game); else the last players.
+  paused?: boolean
   preset?: SetupPreset
   // The title of the screen setup was opened from; "Play" when left out.
   backLabel?: string
@@ -50,6 +55,11 @@ const newKey = () => `p${Date.now().toString(36)}${keySeed++}`
 function initialPlayers(preset?: SetupPreset): SetupPlayer[] {
   if (preset?.players?.length) return preset.players.slice(0, MAX_PLAYERS).map(({ name, pubkey }) => ({ key: newKey(), name: seatName(name), ...(pubkey ? { pubkey } : {}) }))
   const last = (loadLastGame()?.players ?? []).slice(0, MAX_PLAYERS)
+  const offer = preset?.offeredSeat
+  if (offer?.name && last.length === 0) return [{ key: newKey(), ...offer }, { key: newKey(), name: "" }]
+  if (offer?.name && !last.some(p => p.name === offer.name) && last.length < MAX_PLAYERS) {
+    return [...last.map(p => ({ key: newKey(), name: p.name, from: p.id })), { key: newKey(), ...offer }]
+  }
   if (last.length === 0) return [{ key: newKey(), name: "" }, { key: newKey(), name: "" }]
   return last.map((p) => ({ key: newKey(), name: p.name, from: p.id }))
 }
@@ -60,6 +70,7 @@ function PlayerRow({
   canRemove,
   duplicate,
   onChange,
+  onMove,
   onRemove,
   onNext,
   inputRef,
@@ -69,6 +80,7 @@ function PlayerRow({
   canRemove: boolean
   duplicate: boolean
   onChange: (name: string) => void
+  onMove: (direction: number) => void
   onRemove: () => void
   onNext?: () => void
   inputRef: (el: HTMLInputElement | null) => void
@@ -81,22 +93,27 @@ function PlayerRow({
       value={player}
       dragListener={false}
       dragControls={controls}
-      className="relative flex min-h-14 items-center gap-2 bg-card pl-2 pr-3"
+      className="relative flex min-h-14 items-center gap-2 py-1"
       whileDrag={{ scale: 1.02, boxShadow: "0 12px 32px -12px rgba(0,0,0,0.6)", zIndex: 10 }}
     >
       <button
         type="button"
         aria-label={t.setup.move(label)}
         onPointerDown={(e: PointerEvent) => controls.start(e)}
+        aria-keyshortcuts="ArrowUp ArrowDown"
+        onKeyDown={e => {
+          if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return
+          e.preventDefault()
+          onMove(e.key === "ArrowUp" ? -1 : 1)
+        }}
         className="-mx-1 flex h-11 w-11 shrink-0 cursor-grab touch-none items-center justify-center text-muted-foreground active:cursor-grabbing"
       >
         <GripVertical className="h-5 w-5" />
       </button>
-      <span className="w-5 shrink-0 text-center font-display text-lg font-semibold tabular-nums text-muted-foreground">
-        {index + 1}
-      </span>
+      <ShirtMark name={label} />
       <input
         ref={inputRef}
+        aria-label={t.setup.placeholder(index + 1)}
         value={player.name}
         onChange={(e) => onChange(e.target.value)}
         placeholder={t.setup.placeholder(index + 1)}
@@ -138,12 +155,19 @@ function PlayerRow({
   )
 }
 
-export function SetupScreen({ type, preset, backLabel, onBack, onStart }: SetupScreenProps) {
+export function SetupScreen({ type: initialType, paused, preset, backLabel, onBack, onStart }: SetupScreenProps) {
   const t = useT()
   const [players, setPlayers] = useState<SetupPlayer[]>(() => initialPlayers(preset))
   // The rules this group played last time, for this kind of game.
-  const [rules, setRules] = useState<GameRules>(() => loadRules(type))
-  const change = (patch: Partial<GameRules>) => setRules((current) => ({ ...current, ...patch }))
+  const [type, setType] = useState(initialType)
+  const wide = useMediaQuery("(min-width:46rem) and (min-height:38rem)")
+  const [picker, setPicker] = useState(!!preset?.pickPlayers)
+  const [replace, setReplace] = useState(false)
+  const [drafts, setDrafts] = useState(() => ({
+    x01: loadRules("x01"), cricket: loadRules("cricket"), clock: loadRules("clock"),
+  }))
+  const rules = drafts[type]
+  const change = (patch: Partial<GameRules>) => setDrafts(current => ({ ...current, [type]: { ...current[type], ...patch } }))
   const texts = t.modes[modeIdFor(type, rules)]
   const inputs = useRef(new Map<string, HTMLInputElement>())
   const { all: matches, players: directory } = useMatchHistory()
@@ -158,9 +182,11 @@ export function SetupScreen({ type, preset, backLabel, onBack, onStart }: SetupS
       prev.map(({ from, ...seat }) => {
         const record = from ? directory.find((p) => p.id === from) : undefined
         return record ? { ...seat, name: record.name, pubkey: record.pubkey } : seat
-      }),
+      }).filter((seat, index, all) =>
+        !seat.pubkey || seat.pubkey !== preset?.offeredSeat?.pubkey || all.findIndex(s => s.pubkey === seat.pubkey) === index
+      ),
     )
-  }, [directory])
+  }, [directory, preset?.offeredSeat?.pubkey])
   // Values areas add below the rules ("setup.extras" in lib/shell/registry.ts), by area id.
   const [extras, setExtras] = useState<Record<string, unknown>>(() => ({ ...preset?.extras }))
 
@@ -180,6 +206,7 @@ export function SetupScreen({ type, preset, backLabel, onBack, onStart }: SetupS
 
   const addPlayer = (name = "") => {
     if (players.length >= MAX_PLAYERS) return
+    setPicker(false)
     const player = { key: newKey(), name }
     setPlayers((prev) => [...prev, player])
     if (!name) requestAnimationFrame(() => inputs.current.get(player.key)?.focus())
@@ -187,6 +214,7 @@ export function SetupScreen({ type, preset, backLabel, onBack, onStart }: SetupS
 
   // A recent name (or a seat from "setup.players") fills the first empty row before adding a new one.
   const fillSeat = ({ name, pubkey }: SetupSeat) => {
+    setPicker(false)
     const empty = players.find((p) => !p.name.trim())
     if (empty) setPlayers((prev) => prev.map((p) => (p.key === empty.key ? { key: p.key, name, pubkey } : p)))
     else if (players.length < MAX_PLAYERS) setPlayers((prev) => [...prev, { key: newKey(), name, pubkey }])
@@ -235,29 +263,33 @@ export function SetupScreen({ type, preset, backLabel, onBack, onStart }: SetupS
   const inSets = multipleLegs && rules.setsToWin > 1
 
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="night-setup night-surface flex min-h-full flex-col">
       <header className="sticky top-0 z-20 border-b border-border/60 bg-background/80 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
         {/* The same bar as the shell's screens: a long previous title (a club's name) gives way
             to "Zurück" or the chevron instead of running into the title. */}
         <div className="mx-auto grid h-11 max-w-2xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 px-2">
           <BackButton label={backLabel ?? t.nav.play} onClick={onBack} />
-          <span className="col-start-2 row-start-1 text-center text-[1.0625rem] font-semibold">{t.setup.title}</span>
+          <a href="#match-rules" className="col-start-3 justify-self-end p-2 text-sm font-semibold text-primary"
+            onClick={e => {
+              e.preventDefault()
+              const detail = document.querySelector<HTMLDetailsElement>("#match-rules")
+              if (detail) {
+                detail.open = true
+                detail.scrollIntoView({ block: "start" })
+                detail.querySelector("summary")?.focus({ preventScroll: true })
+              }
+            }}>{t.setup.rules}</a>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-32 pt-5">
-        <div className="flex items-center gap-4">
-          <Dartboard variant="mini" highlight={GAME_HIGHLIGHTS[type]} className="h-14 w-14 shrink-0" />
-          <div>
-            <h1 className="font-display text-4xl font-semibold leading-none tracking-tight">{texts.name}</h1>
-            <p className="mt-1 text-[0.9375rem] text-muted-foreground">{texts.description}</p>
-          </div>
-        </div>
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-32 pt-3">
+        <h1 className="night-title mb-3 font-display font-semibold leading-none">{t.night.game}</h1>
+        <ModePicker t={t} value={type} onSelect={setType} />
 
-        <section aria-labelledby="players-heading" className="mt-8">
+        <section aria-labelledby="players-heading" className="mt-4">
           <div className="mb-2 flex items-end justify-between px-1">
-            <h2 id="players-heading" className="text-[0.8125rem] font-medium text-muted-foreground">
-              {t.setup.players}
+            <h2 id="players-heading" className="night-label">
+              {t.night.next}
             </h2>
             {players.length > 1 && (
               <button
@@ -270,7 +302,7 @@ export function SetupScreen({ type, preset, backLabel, onBack, onStart }: SetupS
               </button>
             )}
           </div>
-          <div className="overflow-hidden rounded-2xl border border-border bg-card">
+          <div className="border-y border-border">
             <Reorder.Group axis="y" values={players} onReorder={setPlayers} className="divide-y divide-border">
               {players.map((player, index) => (
                 <PlayerRow
@@ -281,6 +313,13 @@ export function SetupScreen({ type, preset, backLabel, onBack, onStart }: SetupS
                   duplicate={duplicates.has(player.name.trim().toLowerCase())}
                   // Emptied, the seat is nobody in particular again, not the profile it was filled from.
                   onChange={(name) => setPlayers((prev) => prev.map((p) => (p.key === player.key ? { key: p.key, name, pubkey: name.trim() ? p.pubkey : undefined } : p)))}
+                  onMove={direction => setPlayers(prev => {
+                    const to = index + direction
+                    if (to < 0 || to >= prev.length) return prev
+                    const next = [...prev]
+                    next.splice(to, 0, ...next.splice(index, 1))
+                    return next
+                  })}
                   onRemove={() => setPlayers((prev) => prev.filter((p) => p.key !== player.key))}
                   onNext={index < players.length - 1 ? () => inputs.current.get(players[index + 1].key)?.focus() : undefined}
                   inputRef={(el) => {
@@ -293,7 +332,7 @@ export function SetupScreen({ type, preset, backLabel, onBack, onStart }: SetupS
             {players.length < MAX_PLAYERS && (
               <button
                 type="button"
-                onClick={() => addPlayer()}
+                onClick={() => setPicker(true)}
                 className="flex min-h-14 w-full items-center gap-3 border-t border-border px-4 text-[1.0625rem] text-primary active:bg-secondary/60"
               >
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
@@ -307,38 +346,51 @@ export function SetupScreen({ type, preset, backLabel, onBack, onStart }: SetupS
             {duplicates.size > 0 ? t.setup.duplicate : players.length === 1 ? t.setup.solo : t.setup.order}
           </p>
 
-          <SlotItems
-            list="setup.players"
-            className="mt-2 grid gap-1"
-            props={() => ({
-              players: players.map(({ name, pubkey }) => ({ name, pubkey })),
-              canAdd: players.length < MAX_PLAYERS || players.some((p) => !p.name.trim()),
-              addPlayer: fillSeat,
-              replacePlayers: (seats) => setPlayers(seats.slice(0, MAX_PLAYERS).map(({ name, pubkey }) => ({ key: newKey(), name, pubkey }))),
-            })}
-          />
+          {players.length === MAX_PLAYERS && <button className="night-line text-primary" onClick={() => setPicker(true)}>{t.night.friends}</button>}
+          <Sheet title={t.night.pick} open={picker} onOpenChange={setPicker}>
+            <SheetBody>
+              {players.length < MAX_PLAYERS && <button className="night-line" onClick={() => addPlayer()}><Plus />{t.night.typeGuest}</button>}
+              <SlotItems
+                list="setup.players"
+                className="mt-2 grid gap-1"
+                props={() => ({
+                  players: players.map(({ name, pubkey }) => ({ name, pubkey })),
+                  canAdd: players.length < MAX_PLAYERS || players.some((p) => !p.name.trim()),
+                  addPlayer: fillSeat,
+                  replacePlayers: (seats) => {
+                    setPlayers(seats.slice(0, MAX_PLAYERS).map(({ name, pubkey }) => ({ key: newKey(), name, pubkey })))
+                    setPicker(false)
+                  },
+                })}
+              />
 
-          {recent.length > 0 && players.length < MAX_PLAYERS && (
-            <div className="mt-4">
-              <p className="mb-2 px-1 text-[0.8125rem] font-medium text-muted-foreground">{t.setup.recent}</p>
-              <div className="flex flex-wrap gap-2">
-                {recent.map((p) => (
-                  <button
-                    key={p.pubkey ?? p.name}
-                    type="button"
-                    onClick={() => fillSeat({ name: p.name, ...(p.pubkey ? { pubkey: p.pubkey } : {}) })}
-                    className="flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-secondary/50 px-4 text-[0.9375rem] active:bg-secondary"
-                  >
-                    <Plus className="h-4 w-4 text-primary" aria-hidden="true" />
-                    {p.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+              {recent.length > 0 && players.length < MAX_PLAYERS && (
+                <div className="mt-4">
+                  <p className="mb-2 px-1 text-[0.8125rem] font-medium text-muted-foreground">{t.setup.recent}</p>
+                  <div className="divide-y divide-border">
+                    {recent.map((p) => (
+                      <button
+                        key={p.pubkey ?? p.name}
+                        type="button"
+                        onClick={() => fillSeat({ name: p.name, ...(p.pubkey ? { pubkey: p.pubkey } : {}) })}
+                        className="flex min-h-14 w-full items-center gap-3 text-left font-semibold wrap-anywhere"
+                      >
+                        <ShirtMark name={p.name} />{p.name}<Plus className="ml-auto size-5 shrink-0 text-primary" aria-hidden />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </SheetBody>
+            <SheetActions><Button variant="ghost" className="h-12" onClick={() => setPicker(false)}>{t.common.done}</Button></SheetActions>
+          </Sheet>
+
         </section>
 
-        <Group title={t.setup.rules}>
+        <div className="night-rules">
+        <details open={wide} id="match-rules" className="night-fold scroll-mt-14">
+          <summary><span><span className="night-label mb-1">{t.setup.rules}</span>{rulesSummary(t, configWith(seats))}</span></summary>
+        <Group>
           <p className="px-4 py-3 text-[0.9375rem] leading-snug text-muted-foreground">
             {texts.rules({ doubleIn: rules.doubleIn, doubleOut: rules.doubleOut, bullFinish: rules.bullFinish })}
           </p>
@@ -389,6 +441,7 @@ export function SetupScreen({ type, preset, backLabel, onBack, onStart }: SetupS
             />
           )}
         </Group>
+        </details>
 
         <SlotItems
           list="setup.extras"
@@ -404,12 +457,14 @@ export function SetupScreen({ type, preset, backLabel, onBack, onStart }: SetupS
               }),
           })}
         />
+        </div>
       </main>
+      <Confirm open={replace} onOpenChange={setReplace} title={t.night.confirm} text={t.night.pending} confirm={t.setup.start} onConfirm={start} />
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border/60 bg-background/85 px-4 pb-[max(env(safe-area-inset-bottom),1rem)] pt-3 backdrop-blur-xl">
         <div className="mx-auto max-w-2xl">
-          <Button onClick={start} disabled={duplicates.size > 0} className="h-14 w-full rounded-2xl text-[1.0625rem] font-semibold">
-            {t.setup.start}
+          <Button onClick={() => paused ? setReplace(true) : start()} disabled={duplicates.size > 0} className="h-14 w-full rounded-2xl text-[1.0625rem] font-semibold">
+            <Dart className="mr-2 size-6" />{t.night.start} {texts.name}
           </Button>
         </div>
       </div>

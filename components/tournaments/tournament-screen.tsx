@@ -1,5 +1,7 @@
 "use client"
 
+import { Emblem } from "@/components/night/kit"
+
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useReducedMotion } from "framer-motion"
 import { Medal, MonitorPlay, Printer, Share, WifiOff } from "lucide-react"
@@ -111,7 +113,8 @@ function TournamentView({ entry, onRefresh }: { entry: Entry; onRefresh: () => v
         {read.me.organizer && <button type="button" onClick={organize} className="min-h-11 px-2 text-[1.0625rem] font-semibold text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">{tx.tournament.organizeShort}</button>}
       </NavBarItems>
       {urgent && phaseCard}
-      <header className="mt-2">
+      <header className="mt-3 flow-root border-b border-border pb-4">
+        <Emblem name="tournaments" className="float-right ml-2 size-20" />
         <Chips className="mb-2">
           <Chip tone={PHASE_TONES[state.phase]}>{tx.phase[state.phase]}</Chip>
           {places && <Chip>{places}</Chip>}

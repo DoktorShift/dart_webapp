@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { Dartboard } from "@/components/dartboard"
 import { FitText } from "@/components/fit-text"
+import { Dart, ShirtMark } from "@/components/night/kit"
 import { useT } from "@/components/i18n-provider"
 import { compactBoardNames } from "@/lib/game/board-names"
 import { CRICKET_TARGETS, playsSets, setsToWin, type MatchState } from "@/lib/game/engine"
@@ -132,7 +133,7 @@ function Tile({
         aria-current={active ? "true" : undefined}
         aria-label={label}
         className={cn(
-          "relative flex h-full w-full flex-col justify-center overflow-hidden rounded-2xl border border-border bg-card/70 text-left disabled:cursor-default",
+          "night-score relative flex h-full w-full flex-col justify-center overflow-hidden rounded-2xl border border-border bg-card/70 text-left disabled:cursor-default",
           className,
         )}
       >
@@ -229,8 +230,10 @@ export function X01Scoreboard({ state, onSelectPlayer, expanded = false }: Board
 
         return (
           <Tile key={player.id} active={active} onSelect={select} label={label} className="px-3 py-2 tablet:px-5 tablet:py-3">
-            <span className="flex items-center gap-2 text-[0.9375rem] tablet:text-xl">
+            <span className="night-score-name flex items-center gap-1.5">
+              <ShirtMark name={player.name} />
               <span className="min-w-0 flex-1">{name}</span>
+              {active && <Dart className="size-5 shrink-0" />}
               <MatchScore state={state} player={i} />
             </span>
             <span className="block py-0.5">{score}</span>
@@ -433,7 +436,7 @@ function CricketColumns({ state, onSelectPlayer }: BoardProps) {
         disabled={!select}
         aria-current={active ? "true" : undefined}
         aria-label={playerLabel(state, i, t.board.points(state.points[i]), t)}
-        className="relative min-w-0 rounded-xl px-1 py-0.5 text-center disabled:cursor-default"
+        className="night-cricket relative min-w-0 rounded-xl px-1 py-0.5 text-center disabled:cursor-default"
       >
         {active && <ActiveHighlight className="rounded-xl" />}
         <span className="relative block">
@@ -465,7 +468,7 @@ function CricketColumns({ state, onSelectPlayer }: BoardProps) {
     </div>
   )
   const cell = (target: number, i: number) => (
-    <div key={`${target}-${i}`} className="flex min-h-0 items-center justify-center border-t border-border/60">
+    <div key={`${target}-${i}`} className={cn("flex min-h-0 items-center justify-center border-t border-border/60", i === state.current && state.winner === null && "bg-primary/10 text-primary")}>
       <Marks count={state.marks[i][target]} dimmed={closedByAll(state, target)} />
     </div>
   )

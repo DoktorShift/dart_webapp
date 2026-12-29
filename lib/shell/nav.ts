@@ -1,10 +1,10 @@
-// The app's top-level navigation as plain data: five tabs, each with its own stack of screens
+// The app's top-level navigation as plain data: independent stacks, each with its own stack of screens
 // above the tab's root, like a UITabBarController with one navigation controller per tab.
 // No React and no browser APIs here, so the rules run in the Node unit tests.
 
-export type TabId = "play" | "leaderboard" | "clubs" | "tournaments" | "profile"
+export type TabId = "play" | "friends" | "leaderboard" | "clubs" | "tournaments" | "profile"
 
-export const TABS: readonly TabId[] = ["play", "leaderboard", "clubs", "tournaments", "profile"]
+export const TABS: readonly TabId[] = ["play", "friends", "clubs", "tournaments", "leaderboard", "profile"]
 
 // Screen parameters are short strings (ids, opaque link payloads), so a stack can be compared,
 // logged and kept in history state without surprises.
@@ -40,7 +40,7 @@ export type NavAction =
 
 export const initialNavState = (tab: TabId = "play"): NavState => ({
   tab,
-  stacks: { play: [], leaderboard: [], clubs: [], tournaments: [], profile: [] },
+  stacks: { play: [], friends: [], leaderboard: [], clubs: [], tournaments: [], profile: [] },
 })
 
 const withStack = (state: NavState, tab: TabId, stack: readonly StackEntry[]): NavState =>

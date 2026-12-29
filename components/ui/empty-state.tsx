@@ -39,7 +39,7 @@ export function EmptyState({
             </span>
           ))}
       </span>
-      <h2 className="mt-5 text-xl font-semibold leading-tight xshort:mt-0">{title}</h2>
+      <h2 className="mt-4 font-display text-3xl font-semibold leading-tight xshort:mt-0">{title}</h2>
       {description && <p className="mt-2 text-[0.9375rem] leading-snug text-muted-foreground">{description}</p>}
       {(primary || secondary) && (
         <div className="mt-6 flex w-full max-w-xs flex-col gap-2 xshort:mt-4 xshort:max-w-none xshort:flex-row xshort:flex-wrap xshort:justify-center">

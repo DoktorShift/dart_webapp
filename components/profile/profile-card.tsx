@@ -40,11 +40,11 @@ export function ProfileCard({
   const tx = useAreaT(PROFILE_TEXTS)
   const id = useId()
   return (
-    <section aria-labelledby={id} className="mt-6 rounded-2xl border border-border bg-card px-4 py-4">
+    <section aria-labelledby={id} className="night-player mt-3 pb-3 pt-1">
       <div className="flex items-center gap-4">
-        <Avatar seed={seed} name={name ?? undefined} src={picture} size={64} />
+        <Avatar seed={seed} name={name ?? undefined} src={picture} size={76} />
         <div className="min-w-0">
-          <h2 id={id} className="text-xl font-semibold leading-tight wrap-anywhere">
+          <h2 id={id} className="font-display text-4xl font-semibold leading-none wrap-anywhere">
             {name ?? placeholder ?? tx.unnamed}
           </h2>
           {subtitle && <p className="mt-0.5 text-[0.9375rem] leading-snug text-muted-foreground wrap-anywhere">{subtitle}</p>}

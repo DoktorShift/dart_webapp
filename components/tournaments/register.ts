@@ -3,7 +3,7 @@
 import type { ComponentType, ReactNode } from "react"
 import { Target } from "lucide-react"
 import { lazyScreen } from "@/components/nav/lazy-screen"
-import { TournamentGate, TournamentResultGate } from "@/components/tournaments/gate"
+import { CallGate, TournamentGate, TournamentResultGate } from "@/components/tournaments/gate"
 import { TOURNAMENT_SCREENS } from "@/components/tournaments/screens"
 import { registerIssuerCheck } from "@/lib/badges/issuers"
 import { featureOn } from "@/lib/shell/features"
@@ -33,6 +33,7 @@ if (featureOn("tournaments")) {
 
   // A tournament game on the game screen: the result goes to the tournament (game.attachments),
   // and the result screen says so (result.actions). Both load and render nothing for any other game.
+  registerSlotItem("play.rows", "calls", CallGate)
   registerSlotItem("game.attachments", "tournament", TournamentGate)
   registerSlotItem("result.actions", "tournament", TournamentResultGate)
 

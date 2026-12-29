@@ -17,7 +17,7 @@ const TONES = {
 export function InlineStatus({ tone = "info", children, className }: { tone?: keyof typeof TONES; children: ReactNode; className?: string }) {
   const { icon: Icon, className: toneClass, role } = TONES[tone]
   return (
-    <p role={role} className={cn("flex items-start gap-2 rounded-xl px-3 py-2.5 text-[0.9375rem] leading-snug", toneClass, className)}>
+    <p role={role} className={cn("night-status flex items-start gap-2 rounded-xl px-3 py-2.5 text-[0.9375rem] leading-snug", toneClass, className)}>
       <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <span className="min-w-0 wrap-anywhere">{children}</span>
     </p>
