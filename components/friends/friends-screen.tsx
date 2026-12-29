@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { RecentLineup } from "@/components/play-screen"
+import { RecentLineup } from "@/components/night/recent-lineup"
 import { UserRoundPlus, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
@@ -21,7 +21,7 @@ import { useProfileNames } from "@/components/profile/use-profile-names"
 import { byState, type FriendEntry } from "@/lib/friends/model"
 import { acceptFriendRequest } from "@/lib/friends/service"
 import { formatDate } from "@/lib/i18n"
-import { useMatchHistory } from "@/lib/leaderboard"
+import { useArchive } from "@/lib/storage/hooks"
 import { recentPlayers } from "@/lib/profile/recent-players"
 import { ownRelaySettings } from "@/lib/profile/own-events"
 import { useSession } from "@/lib/profile/session"
@@ -44,7 +44,7 @@ export default function FriendsScreen({ params }: ScreenProps) {
   const current = friends ? byState(friends, "friend") : []
   const sent = friends ? byState(friends, "sent") : []
   const names = useProfileNames([...received, ...current, ...sent].map((f) => f.pubkey))
-  const { all: matches } = useMatchHistory()
+  const { matches } = useArchive()
   const me = session?.pubkey ?? null
   const together = useMemo(() => new Map(recentPlayers(matches, me, { withProfile: true, limit: Infinity }).map((p) => [p.pubkey, p])), [matches, me])
   const [addOpen, setAddOpen] = useState(params.add === "1")
@@ -58,7 +58,7 @@ export default function FriendsScreen({ params }: ScreenProps) {
         <Button className="h-12 flex-1" onClick={() => nav.openSetup("x01")}>{t.night.choose}</Button>
         <Button className="h-12" variant="secondary" onClick={() => nav.selectTab("profile")}>{t.shell.tabs.profile}</Button>
       </div>
-      <RecentLineup />
+      <RecentLineup matches={matches} me={me} />
     </>
   )
   if (!loaded) return <div className="mt-6 h-16 animate-pulse rounded-xl bg-secondary" />
@@ -139,7 +139,7 @@ export default function FriendsScreen({ params }: ScreenProps) {
         </>
       )}
 
-      {params.root && <RecentLineup />}
+      {params.root && <RecentLineup matches={matches} me={me} />}
       <AddFriendSheet open={addOpen} onOpenChange={setAddOpen} onShowCode={() => setCodeOpen(true)} />
       <ShareSheet open={codeOpen} onOpenChange={setCodeOpen} pubkey={session.pubkey} name={own?.name ?? null} writeRelays={own?.events ? ownRelaySettings(own.events).write : []} />
     </>

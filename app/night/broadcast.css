@@ -1,0 +1,160 @@
+.night-cast {
+  display: grid;
+  gap: 0.9rem;
+  align-items: center;
+  padding-top: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+.night-on-air {
+  display: inline-block;
+  background: #bd2e27;
+  color: white;
+  padding: 0.22rem 0.5rem;
+  border-radius: 0.35rem;
+  font-weight: 700;
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.night-camera {
+  text-align: center;
+  min-width: 0;
+}
+.night-camera p {
+  font-size: 0.65rem;
+  margin-top: 0.3rem;
+  color: hsl(var(--muted-foreground));
+}
+.night-lens {
+  position: relative;
+  margin: auto;
+  width: min(100%, 39dvh);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 1rem;
+}
+.night-lens button {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: hsl(var(--card));
+  color: hsl(var(--primary));
+  padding: 0.75rem;
+  border-radius: 50%;
+}
+.night-camera-shot {
+  position: relative;
+  transition: transform 300ms var(--night-ease);
+}
+.night-hit {
+  position: absolute;
+  width: 31.54%;
+  translate: -50% -50%;
+  filter: drop-shadow(2px 6px 3px #000b);
+}
+.night-hit::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #edfaff;
+  box-shadow:
+    0 0 0 2px #0872dc,
+    0 0 8px white;
+}
+.night-cast[data-stale="true"] {
+  opacity: 0.68;
+}
+.night-strip {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.night-strip h2 {
+  font:
+    600 clamp(2rem, 4.6dvh, 4rem)/1.08 var(--font-display),
+    sans-serif;
+  margin-top: 0.4rem;
+}
+.night-throws,
+.night-runner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.night-throws {
+  padding: 0.3rem 0 0.8rem;
+  color: hsl(var(--primary));
+  font-weight: 600;
+}
+.night-throws strong {
+  font:
+    600 1.65rem var(--font-display),
+    sans-serif;
+  white-space: pre-wrap;
+}
+.night-throws b {
+  margin-left: auto;
+  color: hsl(var(--foreground));
+}
+.night-runner {
+  border-left: 4px solid #d87c58;
+  background: hsl(var(--secondary));
+  border-radius: 0.55rem;
+  margin-bottom: 0.3rem;
+  padding: 0.4rem 0.8rem 0.4rem 0.5rem;
+}
+.night-runner strong {
+  flex: 1;
+  font-size: clamp(1.05rem, 2.4dvh, 2rem);
+}
+.night-runner b {
+  font:
+    600 clamp(2rem, 5dvh, 5rem)/1.1 var(--font-display),
+    sans-serif;
+  min-width: 2.1em;
+  text-align: right;
+}
+.night-runner[aria-current] {
+  background: var(--night-blue);
+  color: white;
+  border-color: #81cbff;
+}
+.night-cast[data-large="true"] {
+  flex: 1;
+  max-width: 110rem;
+  width: 100%;
+  margin: auto;
+}
+.night-cast[data-large="true"] .night-lens {
+  width: min(100%, 52dvh);
+}
+@media (orientation: landscape) {
+  .night-cast[data-large="true"] {
+    grid-template-columns: 1.15fr 1fr;
+    gap: 4vw;
+  }
+  .night-cast[data-large="true"] .night-lens {
+    width: min(100%, max(55dvh, calc(100dvh - 10rem)));
+  }
+  .night-cast[data-large="true"] .night-strip h2 {
+    font-size: clamp(2rem, 5vw, 6rem);
+  }
+  .night-cast[data-large="true"] .night-throws strong {
+    font-size: clamp(1.4rem, 3vw, 4rem);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .night-cast[data-stale="false"] .night-hit img {
+    animation: night-impact 144ms ease-out;
+  }
+  @keyframes night-impact {
+    from {
+      opacity: 0.6;
+      transform: translate(15%, -10%) scale(1.15);
+    }
+  }
+}

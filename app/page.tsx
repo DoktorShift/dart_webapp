@@ -26,7 +26,7 @@ import { newMatchId } from "@/lib/leaderboard"
 import { trackSave } from "@/lib/storage/save-status"
 import { replay } from "@/lib/game/engine"
 import { rulesOf } from "@/lib/game/rules"
-import { legName, rulesSummary } from "@/lib/game/words"
+import { legName, ruleDetails } from "@/lib/game/words"
 import {
   DEFAULT_SETTINGS,
   loadLastGame,
@@ -73,7 +73,7 @@ function resumeInfo(match: SavedMatch | null, t: Messages): ResumeInfo | null {
 }
 
 const againInfo = (config: MatchConfig | null, t: Messages): AgainInfo | null =>
-  config && { name: modeName(t, config.modeId, config.modeName), players: config.players.map((p) => p.name).join(" vs "), rules: rulesSummary(t, config) }
+  config && { name: modeName(t, config.modeId, config.modeName), players: config.players.map((p) => p.name).join(" vs "), rules: ruleDetails(t, config).join(" · ") }
 
 // The first scrollable element of a tab's visible screen, for "tap the open tab to scroll up".
 function scrollTabToTop(tab: TabId, smooth: boolean) {

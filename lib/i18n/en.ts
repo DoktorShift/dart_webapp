@@ -84,6 +84,8 @@ export const en: Messages = {
   },
 
   night: {
+    addSeat: (name: string) => `Add ${name}`,
+    freeSeat: (name: string) => `Remove a player to make room for ${name}.`,
     typeGuest: "Type a guest name",
     showCode: "Show QR code",
     players: "Players",

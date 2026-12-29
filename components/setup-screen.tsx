@@ -12,28 +12,19 @@ import { Confirm } from "@/components/ui/confirm"
 import { rulesSummary } from "@/lib/game/words"
 import { SlotItems } from "@/components/shell/slot-items"
 import { useT } from "@/components/i18n-provider"
-import { useMatchHistory } from "@/lib/leaderboard"
+import { useArchive, usePlayers } from "@/lib/storage/hooks"
+import { MAX_PLAYERS, offerPlayer, resolveLineup, type SetupPlayer } from "@/lib/game/lineup"
 import { recentPlayers } from "@/lib/profile/recent-players"
 import { loadLastGame, loadRules } from "@/lib/game/storage"
-import { assignPlayers, listPlayers, MAX_SEAT_NAME, savePlayers, seatName, type PlayerRecord } from "@/lib/storage/players"
+import { assignPlayers, listPlayers, nameKey, MAX_SEAT_NAME, savePlayers, seatName, type PlayerRecord } from "@/lib/storage/players"
 import { LEG_OPTIONS, SET_OPTIONS, START_SCORES, configFor, modeIdFor, type GameRules } from "@/lib/game/rules"
 import type { GameType, MatchConfig, MatchPlayer } from "@/lib/game/types"
 import type { SetupPreset, SetupSeat } from "@/lib/shell/registry"
 import { BackButton } from "@/components/nav/nav-header"
 import { cn } from "@/lib/utils"
 
-const MAX_PLAYERS = 6
 // How long Start waits for the player directory, if it isn't loaded yet, before playing without.
 const START_WAIT_MS = 300
-
-interface SetupPlayer {
-  key: string
-  name: string
-  // Filled from a profile ("setup.players": a scanned profile, a saved round).
-  pubkey?: string
-  // Prefilled from the last game: the player's directory id, until the directory is read.
-  from?: string
-}
 
 interface SetupScreenProps {
   type: GameType
@@ -53,15 +44,18 @@ const newKey = () => `p${Date.now().toString(36)}${keySeed++}`
 // can be seated as the directory knows them now. An area may hand over the seats instead (a club
 // game: the chosen members, linked where they have a profile).
 function initialPlayers(preset?: SetupPreset): SetupPlayer[] {
-  if (preset?.players?.length) return preset.players.slice(0, MAX_PLAYERS).map(({ name, pubkey }) => ({ key: newKey(), name: seatName(name), ...(pubkey ? { pubkey } : {}) }))
+  if (preset?.players?.length)
+    return preset.players
+      .slice(0, MAX_PLAYERS)
+      .map(({ name, pubkey }) => ({ key: newKey(), name: seatName(name), ...(pubkey ? { pubkey } : {}) }))
   const last = (loadLastGame()?.players ?? []).slice(0, MAX_PLAYERS)
-  const offer = preset?.offeredSeat
-  if (offer?.name && last.length === 0) return [{ key: newKey(), ...offer }, { key: newKey(), name: "" }]
-  if (offer?.name && !last.some(p => p.name === offer.name) && last.length < MAX_PLAYERS) {
-    return [...last.map(p => ({ key: newKey(), name: p.name, from: p.id })), { key: newKey(), ...offer }]
-  }
-  if (last.length === 0) return [{ key: newKey(), name: "" }, { key: newKey(), name: "" }]
-  return last.map((p) => ({ key: newKey(), name: p.name, from: p.id }))
+  const seats: SetupPlayer[] = last.length
+    ? last.map((p) => ({ key: newKey(), name: p.name, from: p.id }))
+    : [
+        { key: newKey(), name: "" },
+        { key: newKey(), name: "" },
+      ]
+  return preset?.offeredSeat ? offerPlayer(seats, { key: newKey(), ...preset.offeredSeat }) : seats
 }
 
 function PlayerRow({
@@ -101,7 +95,7 @@ function PlayerRow({
         aria-label={t.setup.move(label)}
         onPointerDown={(e: PointerEvent) => controls.start(e)}
         aria-keyshortcuts="ArrowUp ArrowDown"
-        onKeyDown={e => {
+        onKeyDown={(e) => {
           if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return
           e.preventDefault()
           onMove(e.key === "ArrowUp" ? -1 : 1)
@@ -135,7 +129,12 @@ function PlayerRow({
         )}
       />
       {player.pubkey && (
-        <span role="img" aria-label={t.profile.seatLinked} title={t.profile.seatLinked} className="flex h-11 w-7 shrink-0 items-center justify-center text-primary">
+        <span
+          role="img"
+          aria-label={t.profile.seatLinked}
+          title={t.profile.seatLinked}
+          className="flex h-11 w-7 shrink-0 items-center justify-center text-primary"
+        >
           <UserRoundCheck className="h-5 w-5" aria-hidden="true" />
         </span>
       )}
@@ -164,13 +163,20 @@ export function SetupScreen({ type: initialType, paused, preset, backLabel, onBa
   const [picker, setPicker] = useState(!!preset?.pickPlayers)
   const [replace, setReplace] = useState(false)
   const [drafts, setDrafts] = useState(() => ({
-    x01: loadRules("x01"), cricket: loadRules("cricket"), clock: loadRules("clock"),
+    x01: loadRules("x01"),
+    cricket: loadRules("cricket"),
+    clock: loadRules("clock"),
   }))
   const rules = drafts[type]
-  const change = (patch: Partial<GameRules>) => setDrafts(current => ({ ...current, [type]: { ...current[type], ...patch } }))
+  const change = (patch: Partial<GameRules>) => setDrafts((current) => ({ ...current, [type]: { ...current[type], ...patch } }))
   const texts = t.modes[modeIdFor(type, rules)]
   const inputs = useRef(new Map<string, HTMLInputElement>())
-  const { all: matches, players: directory } = useMatchHistory()
+  const { matches } = useArchive()
+  const directory = usePlayers()
+  const offer = preset?.offeredSeat
+  const pending =
+    offer?.pubkey && !players.some((p) => p.pubkey === offer.pubkey) ? { ...offer, name: offer.name || offer.pubkey.slice(0, 8) } : null
+  const canFill = players.length < MAX_PLAYERS || players.some((p) => !p.name.trim())
   const starting = useRef(false)
 
   // Seats prefilled from the last game show its players as the directory knows them now: a
@@ -178,30 +184,21 @@ export function SetupScreen({ type: initialType, paused, preset, backLabel, onBa
   // brings the link. A seat typed over before the directory was read is left as typed.
   useEffect(() => {
     if (!directory) return
-    setPlayers((prev) =>
-      prev.map(({ from, ...seat }) => {
-        const record = from ? directory.find((p) => p.id === from) : undefined
-        return record ? { ...seat, name: record.name, pubkey: record.pubkey } : seat
-      }).filter((seat, index, all) =>
-        !seat.pubkey || seat.pubkey !== preset?.offeredSeat?.pubkey || all.findIndex(s => s.pubkey === seat.pubkey) === index
-      ),
-    )
-  }, [directory, preset?.offeredSeat?.pubkey])
+    setPlayers((prev) => resolveLineup(prev, directory))
+  }, [directory])
   // Values areas add below the rules ("setup.extras" in lib/shell/registry.ts), by area id.
   const [extras, setExtras] = useState<Record<string, unknown>>(() => ({ ...preset?.extras }))
 
-  const nameKeys = players.map((p) => p.name.trim().toLowerCase())
+  const nameKeys = players.map((p) => nameKey(p.name))
   const duplicates = new Set(nameKeys.filter((k, i) => k && nameKeys.indexOf(k) !== i))
-  // The people played with lately, with their profile where the game knew it, so the seat is
-  // linked the same way a scanned one is. Someone who once played without it counts once.
-  const recent = useMemo(
-    () => {
-      const all = recentPlayers(matches, null)
-      const linked = new Set(all.filter((p) => p.pubkey).map((p) => p.name.toLowerCase()))
-      return all.filter((p) => !nameKeys.includes(p.name.toLowerCase()) && (p.pubkey || !linked.has(p.name.toLowerCase())))
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [matches, nameKeys.join("|")],
+  // Sorting the archive only depends on match history, never on a keystroke.
+  const suggestions = useMemo(() => {
+    const all = recentPlayers(matches, null)
+    const linked = new Set(all.filter((p) => p.pubkey).map((p) => nameKey(p.name)))
+    return all.filter((p) => p.pubkey || !linked.has(nameKey(p.name)))
+  }, [matches])
+  const recent = suggestions.filter(
+    (p) => !nameKeys.includes(nameKey(p.name)) && !(p.pubkey && players.some((seat) => seat.pubkey === p.pubkey)),
   )
 
   const addPlayer = (name = "") => {
@@ -249,7 +246,12 @@ export function SetupScreen({ type: initialType, paused, preset, backLabel, onBa
     starting.current = true
     const begin = (known: PlayerRecord[] | null) => {
       if (!known) return onStart(configWith(seats))
-      const { players: named, created } = assignPlayers(names, known, undefined, players.map((p) => p.pubkey))
+      const { players: named, created } = assignPlayers(
+        names,
+        known,
+        undefined,
+        players.map((p) => p.pubkey),
+      )
       // If this fails, the archive adds them when the game is finished.
       if (created.length > 0) savePlayers(created).catch(() => {})
       onStart(configWith(named))
@@ -269,8 +271,10 @@ export function SetupScreen({ type: initialType, paused, preset, backLabel, onBa
             to "Zurück" or the chevron instead of running into the title. */}
         <div className="mx-auto grid h-11 max-w-2xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 px-2">
           <BackButton label={backLabel ?? t.nav.play} onClick={onBack} />
-          <a href="#match-rules" className="col-start-3 justify-self-end p-2 text-sm font-semibold text-primary"
-            onClick={e => {
+          <a
+            href="#match-rules"
+            className="col-start-3 justify-self-end p-2 text-sm font-semibold text-primary"
+            onClick={(e) => {
               e.preventDefault()
               const detail = document.querySelector<HTMLDetailsElement>("#match-rules")
               if (detail) {
@@ -278,7 +282,10 @@ export function SetupScreen({ type: initialType, paused, preset, backLabel, onBa
                 detail.scrollIntoView({ block: "start" })
                 detail.querySelector("summary")?.focus({ preventScroll: true })
               }
-            }}>{t.setup.rules}</a>
+            }}
+          >
+            {t.setup.rules}
+          </a>
         </div>
       </header>
 
@@ -302,6 +309,19 @@ export function SetupScreen({ type: initialType, paused, preset, backLabel, onBa
               </button>
             )}
           </div>
+          {pending && (
+            <button
+              type="button"
+              className="night-line text-primary"
+              disabled={!canFill}
+              onClick={() => {
+                const seat = { key: newKey(), ...pending }
+                setPlayers((prev) => offerPlayer(prev, seat))
+              }}
+            >
+              {canFill ? t.night.addSeat(pending.name) : t.night.freeSeat(pending.name)}
+            </button>
+          )}
           <div className="border-y border-border">
             <Reorder.Group axis="y" values={players} onReorder={setPlayers} className="divide-y divide-border">
               {players.map((player, index) => (
@@ -310,16 +330,22 @@ export function SetupScreen({ type: initialType, paused, preset, backLabel, onBa
                   player={player}
                   index={index}
                   canRemove={players.length > 1}
-                  duplicate={duplicates.has(player.name.trim().toLowerCase())}
+                  duplicate={duplicates.has(nameKey(player.name))}
                   // Emptied, the seat is nobody in particular again, not the profile it was filled from.
-                  onChange={(name) => setPlayers((prev) => prev.map((p) => (p.key === player.key ? { key: p.key, name, pubkey: name.trim() ? p.pubkey : undefined } : p)))}
-                  onMove={direction => setPlayers(prev => {
-                    const to = index + direction
-                    if (to < 0 || to >= prev.length) return prev
-                    const next = [...prev]
-                    next.splice(to, 0, ...next.splice(index, 1))
-                    return next
-                  })}
+                  onChange={(name) =>
+                    setPlayers((prev) =>
+                      prev.map((p) => (p.key === player.key ? { key: p.key, name, pubkey: name.trim() ? p.pubkey : undefined } : p)),
+                    )
+                  }
+                  onMove={(direction) =>
+                    setPlayers((prev) => {
+                      const to = index + direction
+                      if (to < 0 || to >= prev.length) return prev
+                      const next = [...prev]
+                      next.splice(to, 0, ...next.splice(index, 1))
+                      return next
+                    })
+                  }
                   onRemove={() => setPlayers((prev) => prev.filter((p) => p.key !== player.key))}
                   onNext={index < players.length - 1 ? () => inputs.current.get(players[index + 1].key)?.focus() : undefined}
                   inputRef={(el) => {
@@ -346,16 +372,25 @@ export function SetupScreen({ type: initialType, paused, preset, backLabel, onBa
             {duplicates.size > 0 ? t.setup.duplicate : players.length === 1 ? t.setup.solo : t.setup.order}
           </p>
 
-          {players.length === MAX_PLAYERS && <button className="night-line text-primary" onClick={() => setPicker(true)}>{t.night.friends}</button>}
+          {players.length === MAX_PLAYERS && (
+            <button className="night-line text-primary" onClick={() => setPicker(true)}>
+              {t.night.friends}
+            </button>
+          )}
           <Sheet title={t.night.pick} open={picker} onOpenChange={setPicker}>
             <SheetBody>
-              {players.length < MAX_PLAYERS && <button className="night-line" onClick={() => addPlayer()}><Plus />{t.night.typeGuest}</button>}
+              {players.length < MAX_PLAYERS && (
+                <button className="night-line" onClick={() => addPlayer()}>
+                  <Plus />
+                  {t.night.typeGuest}
+                </button>
+              )}
               <SlotItems
                 list="setup.players"
                 className="mt-2 grid gap-1"
                 props={() => ({
                   players: players.map(({ name, pubkey }) => ({ name, pubkey })),
-                  canAdd: players.length < MAX_PLAYERS || players.some((p) => !p.name.trim()),
+                  canAdd: canFill,
                   addPlayer: fillSeat,
                   replacePlayers: (seats) => {
                     setPlayers(seats.slice(0, MAX_PLAYERS).map(({ name, pubkey }) => ({ key: newKey(), name, pubkey })))
@@ -364,7 +399,7 @@ export function SetupScreen({ type: initialType, paused, preset, backLabel, onBa
                 })}
               />
 
-              {recent.length > 0 && players.length < MAX_PLAYERS && (
+              {recent.length > 0 && canFill && (
                 <div className="mt-4">
                   <p className="mb-2 px-1 text-[0.8125rem] font-medium text-muted-foreground">{t.setup.recent}</p>
                   <div className="divide-y divide-border">
@@ -375,96 +410,138 @@ export function SetupScreen({ type: initialType, paused, preset, backLabel, onBa
                         onClick={() => fillSeat({ name: p.name, ...(p.pubkey ? { pubkey: p.pubkey } : {}) })}
                         className="flex min-h-14 w-full items-center gap-3 text-left font-semibold wrap-anywhere"
                       >
-                        <ShirtMark name={p.name} />{p.name}<Plus className="ml-auto size-5 shrink-0 text-primary" aria-hidden />
+                        <ShirtMark name={p.name} />
+                        {p.name}
+                        <Plus className="ml-auto size-5 shrink-0 text-primary" aria-hidden />
                       </button>
                     ))}
                   </div>
                 </div>
               )}
             </SheetBody>
-            <SheetActions><Button variant="ghost" className="h-12" onClick={() => setPicker(false)}>{t.common.done}</Button></SheetActions>
+            <SheetActions>
+              <Button variant="ghost" className="h-12" onClick={() => setPicker(false)}>
+                {t.common.done}
+              </Button>
+            </SheetActions>
           </Sheet>
-
         </section>
 
         <div className="night-rules">
-        <details open={wide} id="match-rules" className="night-fold scroll-mt-14">
-          <summary><span><span className="night-label mb-1">{t.setup.rules}</span>{rulesSummary(t, configWith(seats))}</span></summary>
-        <Group>
-          <p className="px-4 py-3 text-[0.9375rem] leading-snug text-muted-foreground">
-            {texts.rules({ doubleIn: rules.doubleIn, doubleOut: rules.doubleOut, bullFinish: rules.bullFinish })}
-          </p>
-          {type === "x01" && (
-            <>
+          <details open={wide} id="match-rules" className="night-fold scroll-mt-14">
+            <summary>
+              <span>
+                <span className="night-label mb-1">{t.setup.rules}</span>
+                {rulesSummary(t, configWith(seats))}
+              </span>
+            </summary>
+            <Group>
+              <p className="px-4 py-3 text-[0.9375rem] leading-snug text-muted-foreground">
+                {texts.rules({ doubleIn: rules.doubleIn, doubleOut: rules.doubleOut, bullFinish: rules.bullFinish })}
+              </p>
+              {type === "x01" && (
+                <>
+                  <ChoiceRow
+                    title={t.setup.startScore}
+                    options={START_SCORES.map((score) => ({ value: score, label: `${score}` }))}
+                    value={rules.startScore}
+                    onChange={(startScore) => change({ startScore })}
+                  />
+                  <SwitchRow
+                    title={t.setup.doubleIn}
+                    hint={t.setup.doubleInHint}
+                    checked={rules.doubleIn}
+                    onCheckedChange={(doubleIn) => change({ doubleIn })}
+                  />
+                  <SwitchRow
+                    title={t.setup.doubleOut}
+                    hint={t.setup.doubleOutHint}
+                    checked={rules.doubleOut}
+                    onCheckedChange={(doubleOut) => change({ doubleOut })}
+                  />
+                </>
+              )}
+              {type === "cricket" && (
+                <SwitchRow
+                  title={t.setup.cutThroat}
+                  hint={t.setup.cutThroatHint}
+                  checked={rules.cutThroat}
+                  onCheckedChange={(cutThroat) => change({ cutThroat })}
+                />
+              )}
+              {type === "clock" && (
+                <SwitchRow
+                  title={t.setup.bullFinish}
+                  hint={t.setup.bullFinishHint}
+                  checked={rules.bullFinish}
+                  onCheckedChange={(bullFinish) => change({ bullFinish })}
+                />
+              )}
               <ChoiceRow
-                title={t.setup.startScore}
-                options={START_SCORES.map((score) => ({ value: score, label: `${score}` }))}
-                value={rules.startScore}
-                onChange={(startScore) => change({ startScore })}
+                title={inSets ? t.setup.legsPerSet : t.setup.legsToWin}
+                hint={inSets ? t.setup.legsSetHint(rules.legsToWin) : t.setup.legsHint(rules.legsToWin)}
+                options={LEG_OPTIONS.map((legs) => ({ value: legs, label: `${legs}` }))}
+                value={rules.legsToWin}
+                onChange={(legsToWin) => change({ legsToWin })}
               />
-              <SwitchRow title={t.setup.doubleIn} hint={t.setup.doubleInHint} checked={rules.doubleIn} onCheckedChange={(doubleIn) => change({ doubleIn })} />
-              <SwitchRow title={t.setup.doubleOut} hint={t.setup.doubleOutHint} checked={rules.doubleOut} onCheckedChange={(doubleOut) => change({ doubleOut })} />
-            </>
-          )}
-          {type === "cricket" && (
-            <SwitchRow title={t.setup.cutThroat} hint={t.setup.cutThroatHint} checked={rules.cutThroat} onCheckedChange={(cutThroat) => change({ cutThroat })} />
-          )}
-          {type === "clock" && (
-            <SwitchRow title={t.setup.bullFinish} hint={t.setup.bullFinishHint} checked={rules.bullFinish} onCheckedChange={(bullFinish) => change({ bullFinish })} />
-          )}
-          <ChoiceRow
-            title={inSets ? t.setup.legsPerSet : t.setup.legsToWin}
-            hint={inSets ? t.setup.legsSetHint(rules.legsToWin) : t.setup.legsHint(rules.legsToWin)}
-            options={LEG_OPTIONS.map((legs) => ({ value: legs, label: `${legs}` }))}
-            value={rules.legsToWin}
-            onChange={(legsToWin) => change({ legsToWin })}
-          />
-          {multipleLegs && (
-            <ChoiceRow
-              title={t.setup.sets}
-              hint={t.setup.setsHint(rules.setsToWin)}
-              options={SET_OPTIONS.map((sets) => ({ value: sets, label: sets === 1 ? t.setup.noSets : `${sets}` }))}
-              value={rules.setsToWin}
-              onChange={(setsToWin) => change({ setsToWin })}
-            />
-          )}
-          {multipleLegs && players.length > 1 && (
-            <ChoiceRow
-              title={t.setup.nextLeg}
-              hint={rules.startRule === "alternate" ? t.setup.alternateHint : t.setup.loserHint}
-              options={[
-                { value: "alternate", label: t.setup.alternate },
-                { value: "loser", label: t.setup.loser },
-              ]}
-              value={rules.startRule}
-              onChange={(startRule) => change({ startRule })}
-            />
-          )}
-        </Group>
-        </details>
+              {multipleLegs && (
+                <ChoiceRow
+                  title={t.setup.sets}
+                  hint={t.setup.setsHint(rules.setsToWin)}
+                  options={SET_OPTIONS.map((sets) => ({ value: sets, label: sets === 1 ? t.setup.noSets : `${sets}` }))}
+                  value={rules.setsToWin}
+                  onChange={(setsToWin) => change({ setsToWin })}
+                />
+              )}
+              {multipleLegs && players.length > 1 && (
+                <ChoiceRow
+                  title={t.setup.nextLeg}
+                  hint={rules.startRule === "alternate" ? t.setup.alternateHint : t.setup.loserHint}
+                  options={[
+                    { value: "alternate", label: t.setup.alternate },
+                    { value: "loser", label: t.setup.loser },
+                  ]}
+                  value={rules.startRule}
+                  onChange={(startRule) => change({ startRule })}
+                />
+              )}
+            </Group>
+          </details>
 
-        <SlotItems
-          list="setup.extras"
-          props={(id) => ({
-            config: configWith(seats),
-            value: extras[id],
-            onChange: (value) =>
-              setExtras((current) => {
-                const next = { ...current }
-                if (value === undefined) delete next[id]
-                else next[id] = value
-                return next
-              }),
-          })}
-        />
+          <SlotItems
+            list="setup.extras"
+            props={(id) => ({
+              config: configWith(seats),
+              value: extras[id],
+              onChange: (value) =>
+                setExtras((current) => {
+                  const next = { ...current }
+                  if (value === undefined) delete next[id]
+                  else next[id] = value
+                  return next
+                }),
+            })}
+          />
         </div>
       </main>
-      <Confirm open={replace} onOpenChange={setReplace} title={t.night.confirm} text={t.night.pending} confirm={t.setup.start} onConfirm={start} />
+      <Confirm
+        open={replace}
+        onOpenChange={setReplace}
+        title={t.night.confirm}
+        text={t.night.pending}
+        confirm={t.setup.start}
+        onConfirm={start}
+      />
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border/60 bg-background/85 px-4 pb-[max(env(safe-area-inset-bottom),1rem)] pt-3 backdrop-blur-xl">
         <div className="mx-auto max-w-2xl">
-          <Button onClick={() => paused ? setReplace(true) : start()} disabled={duplicates.size > 0} className="h-14 w-full rounded-2xl text-[1.0625rem] font-semibold">
-            <Dart className="mr-2 size-6" />{t.night.start} {texts.name}
+          <Button
+            onClick={() => (paused ? setReplace(true) : start())}
+            disabled={duplicates.size > 0}
+            className="h-14 w-full rounded-2xl text-[1.0625rem] font-semibold"
+          >
+            <Dart className="mr-2 size-6" />
+            {t.night.start} {texts.name}
           </Button>
         </div>
       </div>

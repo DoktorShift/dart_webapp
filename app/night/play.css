@@ -1,0 +1,277 @@
+.night-home {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  container-type: inline-size;
+}
+.night-home > div {
+  max-width: 75rem;
+  margin: auto;
+  padding: max(env(safe-area-inset-top), 0.6rem) max(env(safe-area-inset-right), 1.25rem) 1rem max(env(safe-area-inset-left), 1.25rem);
+  overflow: hidden;
+}
+.night-home header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+.night-lobby {
+  max-width: 34rem;
+  margin: auto;
+}
+.night-hero {
+  position: relative;
+  isolation: isolate;
+  padding-top: clamp(1.6rem, 6dvh, 4rem);
+}
+.night-board {
+  position: absolute;
+  width: 91%;
+  max-width: none;
+  right: -41%;
+  top: 1%;
+  z-index: -1;
+  filter: drop-shadow(0 0 1.25rem var(--night-light));
+  transform: rotate(8deg);
+}
+.night-bill {
+  width: 55%;
+  padding-bottom: clamp(1.5rem, 5dvh, 3rem);
+  overflow-wrap: anywhere;
+}
+.night-bill h1,
+.night-bill h2,
+.night-pick strong {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 600;
+  line-height: 1.05;
+}
+.night-bill h1 {
+  font-size: clamp(5rem, min(31cqw, 14dvh), 9rem);
+  font-style: italic;
+  letter-spacing: -0.04em;
+  margin: 0.1em 0;
+  line-height: 0.97;
+}
+.night-bill h1[data-long="true"] {
+  font-size: clamp(2.3rem, 10cqw, 4rem);
+  margin: 0.28em 0;
+  text-wrap: balance;
+}
+.night-bill h2 {
+  font-size: clamp(1.5rem, 7.8cqw, 2.4rem);
+  text-wrap: balance;
+}
+.night-bill p:last-child {
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 550;
+  color: hsl(var(--muted-foreground));
+}
+.night-options {
+  margin-top: clamp(1.5rem, 4dvh, 3rem);
+}
+.night-options > .night-label {
+  margin-bottom: 0.4rem;
+}
+.night-pick {
+  display: flex;
+  gap: 0.3rem;
+}
+.night-pick button {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.4rem 0 0.6rem;
+  border-radius: 0.65rem;
+  transition: background 144ms;
+  overflow-wrap: anywhere;
+}
+.night-pick button[aria-pressed="true"] {
+  color: hsl(var(--primary));
+  background: var(--night-beam);
+  box-shadow: inset 0 -3px currentColor;
+}
+.night-pick img {
+  width: 90%;
+  height: clamp(4rem, 11dvh, 7.4rem);
+  margin-bottom: 0.4rem;
+  transition: transform 233ms var(--night-ease);
+}
+.night-pick button[aria-pressed] img {
+  height: clamp(3.2rem, 8dvh, 5rem);
+}
+.night-pick strong {
+  font-size: clamp(1rem, 4.7vw, 1.35rem);
+  text-wrap: balance;
+}
+.night-pick small,
+.night-shortcuts small {
+  display: block;
+  font-size: 0.76rem;
+  margin-top: 0.4rem;
+  color: hsl(var(--muted-foreground));
+  line-height: 1.3;
+  font-weight: 500;
+}
+.night-shortcuts {
+  display: flex;
+  border-top: 1px solid hsl(var(--border));
+  margin-top: clamp(0.65rem, 2.7dvh, 2rem);
+  padding-top: 1rem;
+}
+.night-shortcuts button {
+  display: flex;
+  gap: 0.7rem;
+  flex: 1;
+  text-align: left;
+  font-size: 0.94rem;
+  font-weight: 650;
+  min-height: 3rem;
+  align-items: center;
+}
+.night-shortcuts button + button {
+  border-left: 1px solid hsl(var(--border));
+  padding-left: 6%;
+}
+.night-shortcuts svg {
+  color: hsl(var(--primary));
+  flex-shrink: 0;
+}
+.night-recent {
+  margin: 2rem auto 0;
+}
+.night-recent button {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  border-bottom: 1px solid hsl(var(--border));
+  padding: 0.6rem 0;
+}
+
+@media (hover: hover) {
+  .night-pick button:hover img {
+    transform: translateY(-3px) rotate(-4deg) scale(1.06);
+  }
+  .night-nav li:hover,
+  .night-pick button:hover,
+  .night-recent button:hover {
+    background: var(--night-beam);
+    border-radius: 0.75rem;
+  }
+}
+@media (max-height: 740px) {
+  .night-home > div {
+    padding-top: env(safe-area-inset-top);
+  }
+  .night-hero {
+    padding-top: 1rem;
+  }
+  .night-bill {
+    padding-bottom: 1rem;
+  }
+  .night-bill h1 {
+    font-size: 4.8rem;
+  }
+  .night-options {
+    margin-top: 1rem;
+  }
+  .night-board {
+    width: 74%;
+    right: -25%;
+  }
+  .night-shortcuts {
+    margin-top: 0.4rem;
+    padding-top: 0.7rem;
+  }
+}
+@container (min-width:42rem) {
+  .night-lobby {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    column-gap: 5%;
+    max-width: none;
+    align-items: center;
+  }
+  .night-hero {
+    grid-column: 1/-1;
+    padding: 2rem 0;
+    border-bottom: 1px solid hsl(var(--border));
+  }
+  .night-bill {
+    width: 56%;
+    padding-bottom: 1.7rem;
+  }
+  .night-hero > div:last-child {
+    width: 54%;
+  }
+  .night-board {
+    right: -1%;
+    width: 44%;
+    height: 100%;
+    top: 0;
+  }
+  .night-options:last-child {
+    grid-column: 1/-1;
+  }
+}
+@media (min-width: 700px) and (max-width: 1023px) {
+  .night-options {
+    grid-column: 1/-1;
+  }
+}
+@media (max-height: 500px) and (min-width: 560px) {
+  .night-lobby {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    max-width: none;
+  }
+  .night-hero {
+    grid-column: auto;
+    padding-top: 0.4rem;
+  }
+  .night-board {
+    width: 55%;
+    right: -4%;
+  }
+  .night-hero > div:last-child {
+    width: auto;
+  }
+  .night-bill h1 {
+    font-size: 3.6rem;
+  }
+  .night-options {
+    margin-top: 0.25rem;
+  }
+  .night-options:last-child {
+    grid-column: auto;
+  }
+  .night-pick img {
+    height: 3.5rem;
+  }
+  .night-shortcuts small {
+    display: none;
+  }
+}
+
+@media (min-width: 64rem) {
+  .night-home header .night-brand {
+    display: none;
+  }
+  .night-home header {
+    justify-content: end;
+  }
+}
+
+.night-hero .night-label {
+  text-wrap: balance;
+}
+.night-bill {
+  text-shadow: 0 2px 6px hsl(var(--background) / 0.55);
+}

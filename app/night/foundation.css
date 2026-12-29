@@ -1,0 +1,332 @@
+/* Match night. Primary is the text / icon colour. Actions need a deeper blue for white type. */
+:root {
+  --night-light: #2264cb59;
+  --night-beam: #164a9c35;
+  --night-wash: radial-gradient(ellipse 75% 26rem at 10% -3rem, var(--night-light), transparent), hsl(var(--background));
+  --night-blue: linear-gradient(168deg, #226cec, #1053ca);
+  --night-ease: cubic-bezier(0.2, 0.7, 0.25, 1);
+}
+.light {
+  --night-light: #93bff94d;
+  --night-beam: #669de42b;
+}
+.night-surface {
+  background: var(--night-wash);
+}
+.night-title {
+  font-size: clamp(2.55rem, 5vw, 3.55rem);
+  letter-spacing: -0.02em;
+}
+.night-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  color: hsl(var(--primary));
+  text-transform: uppercase;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.night-group > div:first-of-type {
+  background: transparent;
+  border-width: 1px 0;
+  border-radius: 0;
+}
+.night-group > div > :is(button, a, summary, label) {
+  padding-inline: 0.35rem;
+  min-height: 3.55rem;
+  font-size: 1rem;
+}
+.night-row-icon {
+  color: hsl(var(--primary));
+  background: transparent;
+}
+.night-row-icon svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+.night-button {
+  border-radius: 0.8rem;
+  font-weight: 650;
+  transition:
+    transform 89ms,
+    filter 144ms,
+    background-color 144ms;
+}
+.night-button.button-glow,
+.night-install [aria-checked="true"] {
+  background: var(--night-blue);
+  color: white;
+  box-shadow:
+    inset 0 1px #ffffff38,
+    0 2px 6px #0517331a;
+}
+.night-button:active {
+  transform: scale(0.975);
+}
+.night-sheet {
+  background: hsl(var(--card));
+  border-radius: 1.6rem 1.6rem 0 0;
+}
+.night-sheet [data-vaul-no-drag] {
+  touch-action: pan-y;
+}
+:where(button, summary, [role="button"]) {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+:where(button, summary, a):focus-visible {
+  outline: 3px solid hsl(var(--primary));
+  outline-offset: -3px;
+}
+.night-brand {
+  display: inline-flex;
+  align-items: center;
+  font:
+    italic 600 1.75rem/1 var(--font-display),
+    sans-serif;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.night-brand svg,
+.night-brand span {
+  color: hsl(var(--primary));
+}
+.night-brand svg {
+  margin-right: 0.25rem;
+}
+.night-brand small {
+  font: 700 0.62rem/1.2 system-ui;
+  margin: 0.45rem 0 0 0.45rem;
+  letter-spacing: 0.12em;
+}
+.night-nav {
+  flex: none;
+  background: hsl(var(--background));
+  border-top: 1px solid hsl(var(--border));
+  padding: 0 max(env(safe-area-inset-right), 0.5rem) env(safe-area-inset-bottom) max(env(safe-area-inset-left), 0.5rem);
+}
+.night-nav ul {
+  display: flex;
+  max-width: 42rem;
+  margin: auto;
+}
+.night-nav li {
+  flex: 1;
+  min-width: 0;
+}
+.night-nav .night-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+  width: 100%;
+  min-height: 4.15rem;
+  position: relative;
+}
+.night-nav button[aria-current] {
+  color: hsl(var(--primary));
+}
+.night-nav button[aria-current]::before {
+  content: "";
+  position: absolute;
+  inset: 0 12% auto;
+  height: 3px;
+  border-radius: 0 0 0.25rem 0.25rem;
+  background: currentColor;
+}
+@media (min-width: 64rem) {
+  .night-nav {
+    width: 14rem;
+    padding: max(env(safe-area-inset-top), 2rem) 1rem max(env(safe-area-inset-bottom), 2rem) max(env(safe-area-inset-left), 1rem);
+    border: 0;
+    border-right: 1px solid hsl(var(--border));
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    overflow-y: auto;
+  }
+  .night-nav ul {
+    flex-direction: column;
+    margin: 0;
+    gap: 0.55rem;
+    order: 0;
+  }
+  .night-nav > :not(:first-child, ul) {
+    order: 1;
+    margin-top: auto;
+  }
+  .night-nav .night-tab {
+    flex-direction: row;
+    justify-content: start;
+    font-size: 1rem;
+    min-height: 3.4rem;
+    gap: 0.8rem;
+    padding: 0.75rem;
+    border-radius: 0.85rem;
+  }
+  .night-nav button[aria-current] {
+    background: hsl(var(--secondary));
+  }
+  .night-nav button[aria-current]::before {
+    inset: 18% auto 18% 0;
+    width: 3px;
+    height: auto;
+  }
+}
+@media (max-height: 500px) and (max-width: 63.99rem) {
+  .night-nav .night-tab {
+    min-height: 2.75rem;
+    flex-direction: row;
+  }
+}
+
+.night-shirt {
+  display: inline-grid;
+  width: 2.6rem;
+  height: 2.6rem;
+  flex: none;
+  place-items: center;
+  container-type: inline-size;
+}
+.night-shirt img,
+.night-shirt > span {
+  grid-area: 1/1;
+  position: relative;
+}
+.night-shirt img {
+  width: 100%;
+  height: 100%;
+}
+.night-shirt > span {
+  font:
+    600 36cqw/1 var(--font-display),
+    sans-serif;
+  color: white;
+  text-shadow: 0 1px 3px #000b;
+}
+.night-shirt[data-color="3"] img {
+  filter: hue-rotate(150deg);
+}
+.night-shirt[data-color="4"] img {
+  filter: hue-rotate(189deg);
+}
+.night-shirt[data-color="5"] img {
+  filter: hue-rotate(-35deg);
+}
+
+.night-shirt.size-full {
+  width: 100%;
+  height: 100%;
+}
+
+.night-fold,
+.night-line {
+  border-bottom: 1px solid hsl(var(--border));
+}
+.night-fold summary,
+.night-line {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.55rem;
+  width: 100%;
+  padding: 0.6rem 0.25rem;
+  font-size: 0.96rem;
+  font-weight: 600;
+  text-align: left;
+  list-style: none;
+}
+.night-fold summary::-webkit-details-marker {
+  display: none;
+}
+.night-fold summary::after,
+.night-line::after {
+  content: "";
+  flex: none;
+  margin: 0 0.4rem 0 auto;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-top: 2px solid;
+  border-right: 2px solid;
+  color: hsl(var(--muted-foreground));
+  transform: rotate(45deg);
+  transition: transform 144ms;
+}
+.night-fold[open] > summary::after {
+  transform: rotate(135deg);
+}
+.night-fold summary small {
+  color: hsl(var(--muted-foreground));
+  font-weight: 500;
+  margin-left: auto;
+  text-align: right;
+}
+.night-fold summary:has(small)::after {
+  margin-left: 0.25rem;
+}
+.night-fold summary svg,
+.night-line svg {
+  width: 1.28rem;
+  flex: none;
+  color: hsl(var(--primary));
+}
+.night-fold[open] {
+  padding-bottom: 0.75rem;
+}
+.night-fold[open] > summary {
+  color: hsl(var(--primary));
+}
+
+.night-slider {
+  position: absolute;
+  inset: 0.25rem auto 0.25rem 0.25rem;
+  border-radius: 0.5rem;
+  background: var(--night-blue);
+  transition: transform 180ms var(--night-ease);
+}
+.night-list > button {
+  border-radius: 0;
+  border-width: 0 0 1px;
+  background: transparent;
+  padding-inline: 0.25rem;
+}
+.night-player dl dd {
+  font-variant-numeric: tabular-nums;
+}
+.night-call {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  text-align: left;
+  font-size: 1.15rem;
+  font-weight: 650;
+  padding: 0.7rem;
+  width: 100%;
+  margin-bottom: 1.1rem;
+  border-radius: 0.9rem;
+  background: var(--night-beam);
+  overflow-wrap: anywhere;
+}
+.night-call .night-label {
+  color: hsl(var(--warning));
+}
+.night-fan > span {
+  transition: margin 180ms var(--night-ease);
+}
+@media (hover: hover) {
+  .night-fan:hover > span {
+    margin-left: 0;
+  }
+}
+button:focus-visible .night-fan > span {
+  margin-left: 0;
+}
+
+.night-nav .night-tab > span:last-child {
+  max-width: 100%;
+}

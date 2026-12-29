@@ -103,6 +103,8 @@ export const de = {
   },
 
   night: {
+    addSeat: (name: string) => `${name} hinzufügen`,
+    freeSeat: (name: string) => `Entferne einen Spieler, um ${name} hinzuzufügen.`,
     typeGuest: "Gastnamen eingeben",
     showCode: "QR-Code anzeigen",
     players: "Spieler",

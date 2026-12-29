@@ -112,7 +112,19 @@ export function MatchView({ followed, actions, compact }: { followed: Followed; 
         <p className="mt-6 text-[0.9375rem] text-muted-foreground">{tx.watch.waiting}</p>
       ) : game?.state ? (
         // On a phone in landscape (xshort) a lower board keeps the current visit above the tab bar.
-        !fullScreen && (!compact && config.type === "x01" ? <Broadcast state={game.state} stale={stale} /> : <Board state={game.state} stale={stale} className={cn("mt-4", compact ? "h-[clamp(11rem,34dvh,20rem)]" : "h-[clamp(13rem,52dvh,30rem)] xshort:h-[clamp(8rem,45dvh,30rem)]")} />)
+        !fullScreen &&
+        (!compact && config.type === "x01" ? (
+          <Broadcast state={game.state} stale={stale} />
+        ) : (
+          <Board
+            state={game.state}
+            stale={stale}
+            className={cn(
+              "mt-4",
+              compact ? "h-[clamp(11rem,34dvh,20rem)]" : "h-[clamp(13rem,52dvh,30rem)] xshort:h-[clamp(8rem,45dvh,30rem)]",
+            )}
+          />
+        ))
       ) : (
         <div className={cn("transition-opacity", stale && "opacity-50")}>
           <Standing config={config} snapshot={live.content} />
@@ -127,8 +139,11 @@ export function MatchView({ followed, actions, compact }: { followed: Followed; 
             <p className="text-2xl font-semibold leading-tight tablet:text-4xl wrap-anywhere">{rulesSummary(t, config)}</p>
             <Freshness followed={followed} status={status} large />
           </div>
-          {config.type === "x01" ? <Broadcast state={game.state} stale={stale} large /> :
-            <Board state={game.state} stale={stale} className="min-h-0 flex-1" large />}
+          {config.type === "x01" ? (
+            <Broadcast state={game.state} stale={stale} large />
+          ) : (
+            <Board state={game.state} stale={stale} className="min-h-0 flex-1" large />
+          )}
         </FullScreen>
       )}
     </div>
@@ -171,7 +186,10 @@ function Board({ state, stale, className, large }: { state: MatchState; stale: b
         {state.config.type === "cricket" && <CricketScoreboard state={state} />}
         {state.config.type === "clock" && <ClockScoreboard state={state} />}
       </div>
-      <p aria-live="polite" className={cn("rounded-2xl border border-border bg-card px-4 py-3 text-[1.0625rem]", large && "tablet:py-5 tablet:text-3xl")}>
+      <p
+        aria-live="polite"
+        className={cn("rounded-2xl border border-border bg-card px-4 py-3 text-[1.0625rem]", large && "tablet:py-5 tablet:text-3xl")}
+      >
         {winner ? (
           <span className="flex items-center gap-2 font-semibold">
             <Trophy className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
@@ -212,7 +230,13 @@ function Standing({ config, snapshot }: { config: MatchConfig; snapshot: LiveSna
         <ListRow
           key={p.id}
           title={p.name}
-          subtitle={[s.sets ? tx.watch.sets(`${s.sets[i]}`) : null, tx.watch.legs(`${s.legs[i]}`), s.current === i && s.winner === null ? tx.watch.throwing(p.name) : null].filter(Boolean).join(" · ")}
+          subtitle={[
+            s.sets ? tx.watch.sets(`${s.sets[i]}`) : null,
+            tx.watch.legs(`${s.legs[i]}`),
+            s.current === i && s.winner === null ? tx.watch.throwing(p.name) : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
           value={<span className="font-display text-2xl font-semibold text-foreground">{s.scores[i]}</span>}
         />
       ))}

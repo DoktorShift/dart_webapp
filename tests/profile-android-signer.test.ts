@@ -1,5 +1,6 @@
 import { before, beforeEach, test } from "node:test"
 import assert from "node:assert/strict"
+import { EventEmitter, once } from "node:events"
 import { resetStorage } from "./storage-helpers.ts"
 import { loadCore, type Core } from "../lib/nostr/core.ts"
 import { androidSigner, completeAnswer, preparePublicKeyRequest } from "../lib/profile/android-signer.ts"
@@ -12,17 +13,22 @@ import { dbKeys } from "../lib/storage/db.ts"
 let core: Core
 let secret: Uint8Array
 let pubkey: string
-const opened: string[] = []
+// Wait for the actual navigation. Under load, the async database write and
+// dynamic import can take longer than a fixed delay.
+const navigation = new EventEmitter()
+const nextUrl = async (): Promise<string> => {
+  const [url] = await once(navigation, "open", { signal: AbortSignal.timeout(5000) })
+  return url
+}
 
 before(async () => {
   core = await loadCore()
   secret = core.generateSecretKey()
   pubkey = core.getPublicKey(secret)
-  Object.assign(globalThis.window, { location: { origin: "https://blueline.example", assign: (url: string) => opened.push(url) } })
+  Object.assign(globalThis.window, { location: { origin: "https://blueline.example", assign: (url: string) => navigation.emit("open", url) } })
 })
 beforeEach(async () => {
   await resetStorage()
-  opened.length = 0
 })
 
 // The request id and callback the signer app would read from the link.
@@ -54,11 +60,11 @@ test("signing: the page that asked gets the checked event from the answer", asyn
   const signer = await androidSigner(pubkey)
   assert.equal(signer.nip44, undefined, "never decryption through the page address")
   const template = { kind: 0, tags: [], content: '{"name":"Lena"}', created_at: 1_790_000_000 }
+  const opening = nextUrl()
   const signing = signer.signEvent(template)
-  await new Promise((resolve) => setTimeout(resolve, 20))
-  assert.equal(opened.length, 1)
-  assert.match(opened[0], /^nostrsigner:/)
-  const { id } = request(opened[0])
+  const url = await opening
+  assert.match(url, /^nostrsigner:/)
+  const { id } = request(url)
   const signed = core.finalizeEvent({ ...template }, secret)
   const result = await completeAnswer(answer(id, signed.sig))
   assert.equal(result?.type, "signed")
@@ -66,23 +72,21 @@ test("signing: the page that asked gets the checked event from the answer", asyn
   const event = await signing
   assert.equal(event.id, signed.id)
   assert.equal(event.pubkey, pubkey)
-  await new Promise((resolve) => setTimeout(resolve, 20))
   assert.deepEqual(await dbKeys("pending"), [], "the request is gone once taken")
 })
 
 test("a refusal or a signature for something else never counts as signed", async () => {
   const signer = await androidSigner(pubkey)
   const template = { kind: 0, tags: [], content: "{}", created_at: 1_790_000_000 }
+  const first = nextUrl()
   const refused = signer.signEvent(template)
-  await new Promise((resolve) => setTimeout(resolve, 20))
-  assert.deepEqual(await completeAnswer(answer(request(opened[0]).id, "")), { type: "refused" })
+  assert.deepEqual(await completeAnswer(answer(request(await first).id, "")), { type: "refused" })
   await assert.rejects(refused, { name: "SignerError", code: "rejected" })
 
+  const second = nextUrl()
   const changed = signer.signEvent(template)
-  await new Promise((resolve) => setTimeout(resolve, 20))
   const other = core.finalizeEvent({ ...template, content: '{"name":"Mallory"}' }, secret)
-  assert.equal(await completeAnswer(answer(request(opened[1]).id, other.sig)), null)
+  assert.equal(await completeAnswer(answer(request(await second).id, other.sig)), null)
   await assert.rejects(changed, { name: "SignerError", code: "mismatch" })
-  await new Promise((resolve) => setTimeout(resolve, 20))
   assert.deepEqual(await dbKeys("pending"), [], "a wrong answer ends the request")
 })

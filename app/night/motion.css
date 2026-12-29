@@ -1,0 +1,61 @@
+@media (prefers-reduced-motion: no-preference) {
+  .night-fold[open] > :not(summary),
+  .night-pick button[aria-pressed="true"] img,
+  .night-nav [aria-current]::before {
+    animation: night-enter 180ms var(--night-ease);
+  }
+  .night-winner img {
+    animation: night-enter 377ms var(--night-ease);
+  }
+  @keyframes night-enter {
+    from {
+      opacity: 0.45;
+      transform: translateY(4px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .night-status[role="alert"] {
+    animation: night-alert 200ms ease-out;
+  }
+  .night-check:not(.invisible) path,
+  .night-status[role="status"] .lucide-circle-check path {
+    stroke-dasharray: 30;
+    animation: night-check 233ms ease-out;
+  }
+  .night-count {
+    animation: night-enter 180ms ease-out;
+  }
+  @keyframes night-check {
+    from {
+      stroke-dashoffset: 30;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes night-alert {
+    25% {
+      translate: -3px;
+    }
+    65% {
+      translate: 2px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .night-button:active,
+  .night-pick button:hover img {
+    transform: none;
+  }
+}

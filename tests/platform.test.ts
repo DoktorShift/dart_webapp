@@ -1,6 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { isNativeApp, platform } from "../lib/platform.ts"
+import { TABS } from "../lib/shell/nav.ts"
 import { tabOn } from "../lib/shell/features.ts"
 import { linkOrigin } from "../lib/shell/links.ts"
 import { SITE } from "../lib/site.ts"
@@ -18,8 +19,8 @@ test("links: the iOS app builds them on the published site, never on capacitor:/
   assert.equal(linkOrigin("https://preview.example", false), "https://preview.example")
 })
 
-test("tabs: Clubs and Tournaments follow their areas, the others are always there", () => {
+test("tabs: Players sections follow their feature flags", () => {
   const ios = "profile,sync,devices"
-  assert.deepEqual(["play", "leaderboard", "clubs", "tournaments", "profile"].filter((tab) => tabOn(tab, ios)), ["play", "leaderboard", "profile"])
-  assert.ok(["play", "leaderboard", "clubs", "tournaments", "profile"].every((tab) => tabOn(tab, undefined)))
+  assert.deepEqual(TABS.filter((tab) => tabOn(tab, ios)), ["play", "leaderboard", "profile"])
+  assert.ok(TABS.every((tab) => tabOn(tab, undefined)))
 })

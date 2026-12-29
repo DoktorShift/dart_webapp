@@ -1,0 +1,117 @@
+.night-game {
+  background: var(--night-wash);
+}
+.night-game header h1 {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.32rem;
+}
+.night-score {
+  border-top: 2px solid #e98967;
+  background: linear-gradient(130deg, var(--night-beam), transparent), hsl(var(--card));
+  border-radius: 0.9rem;
+}
+.night-score[aria-current] {
+  background: linear-gradient(130deg, #1963d4, #13316c);
+  color: white;
+  border-color: #589ef9;
+  --primary: 210 100% 88%;
+  --muted-foreground: 213 70% 91%;
+  --foreground: 0 0% 100%;
+  --danger: 12 100% 83%;
+}
+.night-score[aria-current] > span[aria-hidden] {
+  background: repeating-linear-gradient(115deg, #ffffff06 1px, transparent 1px 5px);
+  border: 0;
+}
+.night-score-name {
+  font:
+    600 clamp(1.2rem, 6cqw, 2rem)/1.1 var(--font-display),
+    sans-serif;
+}
+.night-score-name .night-shirt {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+@container (height < 10rem) or (width < 20rem) {
+  .night-score-name {
+    font-size: 1rem;
+  }
+  .night-score-name .night-shirt {
+    display: none;
+  }
+}
+.night-sheet .night-pick strong {
+  font: 650 0.83rem/1.28 system-ui;
+  text-wrap: balance;
+}
+.night-sheet .night-pick img {
+  height: clamp(3.5rem, 7.5dvh, 5rem);
+}
+.night-pair {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: center;
+}
+.night-pair img {
+  max-width: 56%;
+}
+.night-pair img + img {
+  margin-left: -22%;
+  transform: rotate(15deg);
+}
+.night-winner {
+  display: flow-root;
+  text-align: left;
+}
+.night-winner img {
+  float: right;
+  width: 30%;
+  height: clamp(4rem, 16dvh, 10rem);
+  filter: drop-shadow(0 0 2rem #f7af3f3d);
+}
+.night-winner h1 {
+  font-style: italic;
+  padding-right: 0.25rem;
+  overflow: hidden;
+}
+@media (max-height: 500px) {
+  .night-winner img {
+    height: 3.8rem;
+  }
+  .night-sheet {
+    border-radius: 0;
+  }
+}
+
+@media (max-height: 500px) {
+  .night-winner h1 {
+    font-size: 1.8rem;
+  }
+  .night-winner p {
+    font-size: 0.86rem;
+  }
+}
+
+.night-cricket[aria-current] {
+  color: white;
+  background: var(--night-blue);
+}
+.night-cricket[aria-current] > span[aria-hidden] {
+  border: none;
+  background: none;
+}
+.night-game header button {
+  white-space: nowrap;
+}
+.night-game header h1 {
+  line-height: 1;
+}
+
+.night-score .night-score-name {
+  letter-spacing: 0.01em;
+}
+
+.night-sheet .night-pick strong {
+  hyphens: auto;
+}

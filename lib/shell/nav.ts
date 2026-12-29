@@ -1,4 +1,4 @@
-// The app's top-level navigation as plain data: independent stacks, each with its own stack of screens
+// The app's top-level navigation as plain data: each tab has an independent stack of screens
 // above the tab's root, like a UITabBarController with one navigation controller per tab.
 // No React and no browser APIs here, so the rules run in the Node unit tests.
 

@@ -39,8 +39,9 @@ export function featureOn(feature: Feature, raw: string | undefined = configured
   return named && (REQUIRES[feature] ?? []).every((required) => featureOn(required, raw))
 }
 
-// Whether a tab of the tab bar is shown: Clubs and Tournaments only in builds with their area on
-// (the iOS app's first version has neither), the others always.
+// Every Players section uses its own feature gate. Other destinations are always present.
 export function tabOn(tab: string, raw: string | undefined = configured()): boolean {
   return tab === "friends" || tab === "clubs" || tab === "tournaments" ? featureOn(tab, raw) : true
 }
+
+export const playerTabs = (["friends", "clubs", "tournaments"] as const).filter(id => tabOn(id))

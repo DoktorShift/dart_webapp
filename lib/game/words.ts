@@ -9,7 +9,12 @@ export const legName = (t: Messages, state: MatchState, leg = state.legIndex) =>
 
 // The rules in one line: "501, Double In, Double Out, First to 3 Legs".
 export function rulesSummary(t: Messages, config: MatchConfig) {
-  const parts = [modeName(t, config.modeId, config.modeName)]
+  return [modeName(t, config.modeId, config.modeName), ...ruleDetails(t, config)].join(", ")
+}
+
+// The rematch header already shows the mode. Keep translated phrases intact.
+export function ruleDetails(t: Messages, config: MatchConfig) {
+  const parts: string[] = []
   if (config.type === "x01") {
     if (config.doubleIn) parts.push(t.game.doubleIn)
     parts.push(config.doubleOut ? t.game.doubleOut : t.game.singleOut)
@@ -17,7 +22,7 @@ export function rulesSummary(t: Messages, config: MatchConfig) {
   if (config.type === "clock" && config.bullFinish) parts.push(t.game.withBull)
   if (playsSets(config)) parts.push(t.game.formatSets(setsToWin(config), config.legsToWin))
   else if (config.legsToWin > 1) parts.push(t.game.formatLegs(config.legsToWin))
-  return parts.join(", ")
+  return parts
 }
 
 // The line under the game's title: where the game stands, or its rules when one leg decides it.
