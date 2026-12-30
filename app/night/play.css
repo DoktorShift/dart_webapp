@@ -26,18 +26,7 @@
   isolation: isolate;
   padding-top: clamp(1.6rem, 6dvh, 4rem);
 }
-.night-board {
-  position: absolute;
-  width: 91%;
-  max-width: none;
-  right: -41%;
-  top: 1%;
-  z-index: -1;
-  filter: drop-shadow(0 0 1.25rem var(--night-light));
-  transform: rotate(8deg);
-}
 .night-bill {
-  width: 55%;
   padding-bottom: clamp(1.5rem, 5dvh, 3rem);
   overflow-wrap: anywhere;
 }
@@ -181,10 +170,6 @@
   .night-options {
     margin-top: 1rem;
   }
-  .night-board {
-    width: 74%;
-    right: -25%;
-  }
   .night-shortcuts {
     margin-top: 0.4rem;
     padding-top: 0.7rem;
@@ -204,17 +189,7 @@
     border-bottom: 1px solid hsl(var(--border));
   }
   .night-bill {
-    width: 56%;
     padding-bottom: 1.7rem;
-  }
-  .night-hero > div:last-child {
-    width: 54%;
-  }
-  .night-board {
-    right: -1%;
-    width: 44%;
-    height: 100%;
-    top: 0;
   }
   .night-options:last-child {
     grid-column: 1/-1;
@@ -235,13 +210,6 @@
   .night-hero {
     grid-column: auto;
     padding-top: 0.4rem;
-  }
-  .night-board {
-    width: 55%;
-    right: -4%;
-  }
-  .night-hero > div:last-child {
-    width: auto;
   }
   .night-bill h1 {
     font-size: 3.6rem;

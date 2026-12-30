@@ -102,6 +102,24 @@ export const de = {
     clock: { name: "Around the Clock", short: "1 bis 20" },
   },
 
+  warmup: {
+    expand: "Übungsscheibe öffnen",
+    keyboard: "Links und rechts wählen die Zahl, oben und unten den Ring. Mit der Eingabetaste werfen.",
+    aim: "Tippen zum Werfen, ziehen zum Zielen. Außerhalb der Scheibe loslassen zum Abbrechen.",
+    drill: "Trainingsziel",
+    targets: { free: "Frei", double: "Doppel", triple: "Triple", bull: "Bull" },
+    hits: "Treffer",
+    visits: "Aufnahmen",
+    average: "Ø 3 Darts",
+    best: "Beste Runde",
+    history: "Letzte Aufnahmen",
+    clear: "Zurücksetzen",
+    confirm: "Diese Übung zurücksetzen?",
+    resetHint: "Nur die Würfe für dieses Ziel werden gelöscht. Gespeicherte Spiele bleiben erhalten.",
+    solo: "Einzeltraining",
+    record: "Wähle ein Spiel für deine Trainingsstatistik. Aufwärmwürfe zählen separat.",
+    progress: "Mein Trainingsverlauf",
+  },
   night: {
     addSeat: (name: string) => `${name} hinzufügen`,
     freeSeat: (name: string) => `Entferne einen Spieler, um ${name} hinzuzufügen.`,
@@ -139,7 +157,7 @@ export const de = {
     ready: "Dein Board ist bereit",
     next: "Wurfreihenfolge",
     help: "Info & Datenschutz",
-    practiceHint: "Board testen",
+    practiceHint: "Übungen & Solo",
     player: "Spieler",
     share: "Ergebnis teilen",
     recent: "Zuletzt gespielt",
@@ -583,8 +601,8 @@ export const de = {
     metaTitle: "Über die App, Regeln und FAQ",
     metaDescription:
       "So funktioniert BlueLine Darts: Regeln für 501, Cricket, Cut Throat Cricket und Around the Clock, die App installieren und offline spielen, und wer sie gemacht hat.",
-    install: "Installieren und offline spielen",
-    installCaption: "Öffnet im Vollbild wie eine App und zählt auch ohne WLAN. Dauert nur ein paar Taps.",
+    install: "Web-App installieren",
+    installCaption: "Im Vollbild spielen und auch offline zählen.",
     openScorer: "Zum Zähler",
     howItWorks: "So geht’s Schritt für Schritt",
     installedNote: "Alles bereit: Öffne BlueLine vom Home-Bildschirm, mit oder ohne WLAN.",
@@ -599,7 +617,7 @@ export const de = {
     faq: [
       { q: "Ist BlueLine Darts kostenlos?", a: "Ja. Kein Konto, keine Werbung und keine In-App-Käufe." },
       { q: "Funktioniert es offline?", a: "Ja. Auf dem Home-Bildschirm installiert, öffnet es und zählt auch ohne WLAN." },
-      { web: true, q: "Wie installiere ich es?", a: "iPhone und iPad: in Safari auf Teilen, dann „Zum Home-Bildschirm“. Android: im Menü „App installieren“. Computer: das Installieren-Symbol in der Adressleiste." },
+      { web: true, q: "Wie installiere ich es?", a: "Auf dem iPhone oder iPad kannst du BlueLine Darts im App Store laden oder in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“ tippen. Android: im Menü „App installieren“. Computer: das Installieren-Symbol in der Adressleiste." },
       {
         q: "Wo werden meine Spiele gespeichert?",
         a: "Nur auf deinem Gerät. Das laufende Spiel wird nach jedem Dart gespeichert, ein geschlossener Tab oder ein leerer Akku verliert nichts.",
@@ -621,6 +639,8 @@ export const de = {
 
   install: {
     title: "App installieren",
+    appStore: "Im App Store laden",
+    webAlternative: "Oder die Web-App zum Home-Bildschirm hinzufügen",
     description: "Danach öffnet BlueLine im Vollbild und zählt ohne WLAN.",
     device: "Gerät",
     thisDevice: "Dieses Gerät",

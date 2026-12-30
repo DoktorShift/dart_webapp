@@ -4,8 +4,7 @@ import { useEffect, useState } from "react"
 import { ScanLine, SlidersHorizontal, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Confirm } from "@/components/ui/confirm"
-import { Sheet, SheetActions, SheetBody } from "@/components/ui/sheet"
-import { Brand, Bull, Dart, Emblem, ModePicker } from "@/components/night/kit"
+import { Brand, Bull, Dart, ModePicker } from "@/components/night/kit"
 import { HeroBoard } from "@/components/hero-board"
 import { useT } from "@/components/i18n-provider"
 import { useNav } from "@/components/nav/nav-context"
@@ -59,7 +58,7 @@ export function PlayScreen({ onSelect, resume, onResume, onDiscardResume, again,
   const t = useT()
   const nav = useNav()
   const desktop = useMediaQuery("(min-width: 64rem)")
-  const [practice, setPractice] = useState(false)
+  const practice = () => nav.push(SCREENS.practice)
   const [discard, setDiscard] = useState(false)
   // Server and first client render must agree, even with custom rules in storage.
   const [score, setScore] = useState(DEFAULT_RULES.startScore)
@@ -77,7 +76,7 @@ export function PlayScreen({ onSelect, resume, onResume, onDiscardResume, again,
         </header>
         <div className="night-lobby">
           <section className="night-hero">
-            <Emblem name="board" className="night-board" />
+            <HeroBoard onExpand={practice} />
             <div className="night-bill">
               <p className="night-label">{resume ? t.play.resumeTitle(resume.title) : again ? t.night.latest : t.night.quick}</p>
               <h1 data-long={name.length > 4}>{name}</h1>
@@ -127,7 +126,7 @@ export function PlayScreen({ onSelect, resume, onResume, onDiscardResume, again,
                   <small>{t.night.choose}</small>
                 </span>
               </button>
-              <button onClick={() => setPractice(true)}>
+              <button onClick={practice}>
                 <Bull className="size-6" />
                 <span>
                   {t.night.practice}
@@ -139,18 +138,6 @@ export function PlayScreen({ onSelect, resume, onResume, onDiscardResume, again,
           {desktop && <DesktopLineup />}
         </div>
       </div>
-      <Sheet title={t.play.practiceBoard} open={practice} onOpenChange={setPractice}>
-        <SheetBody>
-          <div className="mx-auto max-w-[min(100%,55dvh)]">
-            <HeroBoard />
-          </div>
-        </SheetBody>
-        <SheetActions>
-          <Button className="h-12" onClick={() => setPractice(false)}>
-            {t.common.done}
-          </Button>
-        </SheetActions>
-      </Sheet>
       <Confirm
         open={discard}
         onOpenChange={setDiscard}

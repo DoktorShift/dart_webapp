@@ -8,6 +8,7 @@ export const SITE = {
   name: "BlueLine Darts",
   // The label under the home-screen icon; iOS shortens anything much longer.
   shortName: "BlueLine",
+  appStore: "https://apps.apple.com/de/app/blueline-darts/id6835730322",
   url,
   author: { name: "DrShift", url: "https://github.com/DoktorShift" },
   // Made together: DrShift and Pratik Patel, who also publishes the iOS app.

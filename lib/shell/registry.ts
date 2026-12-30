@@ -176,6 +176,7 @@ export interface ScreenDefinition {
 // Ids the shell itself links to. Areas may add their own ids.
 export const SCREENS = {
   settings: "settings",
+  practice: "practice",
   about: "about",
   privacy: "privacy",
   profileCreate: "profile.create",

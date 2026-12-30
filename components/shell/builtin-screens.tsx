@@ -1,6 +1,6 @@
 "use client"
 
-import { AboutScreen, PrivacyScreen, ScanScreen, SettingsEntry } from "@/components/shell/lazy"
+import { AboutScreen, PracticeScreen, PrivacyScreen, ScanScreen, SettingsEntry } from "@/components/shell/lazy"
 import { PRIVACY } from "@/lib/privacy"
 import { PlaceholderScreen } from "@/components/shell/placeholder-screen"
 import type { Messages } from "@/lib/i18n"
@@ -10,6 +10,7 @@ import { SCREENS, registerScreen } from "@/lib/shell/registry"
 // placeholder with the right title for every screen an area will fill in later. An area replaces
 // a placeholder by registering the same id (see components/shell/extensions.ts).
 
+registerScreen(SCREENS.practice, { title: (t) => t.night.practice, largeTitle: false, Component: PracticeScreen })
 registerScreen(SCREENS.settings, { title: (t) => t.settings.title, Component: SettingsEntry })
 registerScreen(SCREENS.about, { title: (t) => t.nav.about, largeTitle: false, Component: AboutScreen })
 registerScreen(SCREENS.privacy, { title: (t) => PRIVACY[t.lang === "de" ? "de" : "en"].title, largeTitle: false, Component: PrivacyScreen })

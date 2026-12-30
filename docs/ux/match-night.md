@@ -1,8 +1,20 @@
 # BlueLine · Match Night
 
-![Play again, Players, scoring, match menu and the result picture in the production build](match-night.jpg)
+![Playable home board, practice, Players, scoring, match menu and the result picture in the production build](match-night.jpg)
 
 The four main destinations are Play, Players, Standings and Profile. Players keeps separate navigation histories for Friends, Clubs and Tournaments. Builds with limited features only expose their enabled sections.
+
+## Warm up or play solo
+
+Tap the board on Play to throw immediately. The opening treble 20 demonstrates a throw and awards no points. The fourth dart starts a new visit. Tap the score strip or choose Practice to expand the same board.
+
+In Practice, drag to aim, then release to throw. Release outside the board to cancel. With a keyboard, use left and right to select a number, up and down to select a ring, and Enter to throw. Undo can cross a visit boundary. Free, Doubles, Trebles and Bull keep separate scores. Reset clears just the selected drill. The three-dart average uses complete visits only. These warm-ups last until reload and stay out of match history.
+
+Choose a solo game below the board to record X01, Cricket or Around the Clock. On small screens the Solo shortcut takes you straight to the choices. Each starts with one player. If a match is paused, cancel the replacement prompt to keep playing it later. Signed-in players can review progress and goals under Profile.
+
+## Install BlueLine
+
+The About page and Settings offer the [iOS app](https://apps.apple.com/de/app/blueline-darts/id6835730322) alongside the web app. The iPhone and iPad guide includes both choices.
 
 ## Where to review the 49 views
 
@@ -33,7 +45,7 @@ node scripts/check-match-night.mjs 3271
 node scripts/check-match-night.mjs 3271 webkit
 ```
 
-The browser checks use a fresh local session with external requests, sockets and service workers blocked. They cover saved rules after reload, Play at seven viewport sizes, social navigation, theme switching, duplicate player names, keyboard reordering, scoring, undo, history, the invitation prompt and restoring a paused match. Offline launch and scoring were checked separately with the service worker enabled.
+The browser checks use a fresh local session with external requests, sockets and service workers blocked. They cover saved rules after reload, Play at seven viewport sizes, practice throws, drill switching, undo, reset, solo setup, social navigation, theme switching, duplicate player names, keyboard reordering, scoring, history, the invitation prompt, paused match recovery and installation links. Check offline launch and scoring separately with the service worker enabled.
 
 With `nak` available, `npm run test:relay` exercises local relay workflows including clubs, live matches, device pairing, wallet connections and tournaments. These tests use disposable accounts. For the native build, run `npm run build:ios` in a separate checkout to avoid replacing the web build. Verify the generated app with an unsigned iOS Simulator build.
 

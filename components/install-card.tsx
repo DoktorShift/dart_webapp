@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { CircleCheck, Download } from "lucide-react"
-import { InstallGuideSheet } from "@/components/install-guide"
+import { AppStoreLink, InstallGuideSheet } from "@/components/install-guide"
 import { useT } from "@/components/i18n-provider"
 import { useInstallApp } from "@/hooks/use-install-app"
 
@@ -55,27 +55,19 @@ export function InstallCard({ qrSvg, inApp = false }: { qrSvg: string; inApp?: b
         <>
           <Ready>{t.install.installed}</Ready>
           <p className="mt-1.5 text-[1.0625rem] leading-snug">{t.about.installedNote}</p>
-          {!inApp && (
-            <Link
-              href="/"
-              className="mt-4 flex h-14 items-center justify-center rounded-2xl bg-primary text-[1.0625rem] font-semibold text-primary-foreground active:bg-primary/80"
-            >
-              {t.about.openScorer}
-            </Link>
-          )}
         </>
       ) : (
         <>
           <button
             type="button"
             onClick={startInstall}
-            className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-primary text-[1.0625rem] font-semibold text-primary-foreground active:bg-primary/80"
+            className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-primary text-[1.0625rem] font-semibold text-primary-foreground active:bg-primary/80"
           >
             <Download className="h-5 w-5" aria-hidden="true" />
             {t.about.install}
           </button>
           <p className="mt-2 text-center text-[0.875rem] leading-snug text-muted-foreground">{t.about.installCaption}</p>
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+          <div className="mt-3 flex flex-wrap empty:hidden items-center justify-center gap-x-5 gap-y-1">
             {offlineReady && <Ready>{t.install.offlineReady}</Ready>}
             {install?.kind === "prompt" && (
               <button type="button" onClick={() => setGuideOpen(true)} className="min-h-11 text-[0.9375rem] font-medium text-primary">
@@ -83,15 +75,19 @@ export function InstallCard({ qrSvg, inApp = false }: { qrSvg: string; inApp?: b
               </button>
             )}
           </div>
-          {!inApp && (
-            <Link
-              href="/"
-              className="mt-2 flex h-12 items-center justify-center rounded-2xl text-[1.0625rem] font-medium text-primary active:bg-primary/10"
-            >
-              {t.about.openScorer}
-            </Link>
-          )}
         </>
+      )}
+
+      <div className="mt-3">
+        <AppStoreLink />
+      </div>
+      {!inApp && (
+        <Link
+          href="/"
+          className="mt-2 flex min-h-12 items-center justify-center rounded-2xl text-[1.0625rem] font-medium text-primary active:bg-primary/10"
+        >
+          {t.about.openScorer}
+        </Link>
       )}
 
       <InstallGuideSheet open={guideOpen} onOpenChange={setGuideOpen} qrSvg={qrSvg} />

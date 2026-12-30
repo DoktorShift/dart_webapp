@@ -1,19 +1,15 @@
 "use client"
 
-import { useRef, useState, type KeyboardEvent, type MouseEvent } from "react"
+import { memo, useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react"
+import { Maximize2 } from "lucide-react"
+import { usePractice } from "@/components/practice/session"
+import { aimPoint, currentVisit, initialAim, moveAim, type Aim, type Drill, type PracticeDart } from "@/lib/game/practice"
 import { motion, useAnimationControls, useReducedMotion } from "framer-motion"
 import { Dartboard } from "@/components/dartboard"
 import { useT } from "@/components/i18n-provider"
 import { BOARD_EXTENT, RADIUS, hitAt, type Hit } from "@/lib/board-geometry"
 import type { Messages } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
-
-interface ThrownDart {
-  id: number
-  x: number
-  y: number
-  hit: Hit
-}
 
 // Dart artwork: tip at the origin, pointing up-left into the board.
 // Keep TIP_* in sync with the viewBox so the tip lands exactly on the target.
@@ -58,8 +54,8 @@ function DartArt({ shadowFilter }: { shadowFilter: string }) {
   )
 }
 
-function Dart({ dart, reduceMotion }: { dart: ThrownDart; reduceMotion: boolean }) {
-  const shadowId = `dart-shadow-${dart.id}`
+function Dart({ dart, reduceMotion }: { dart: PracticeDart; reduceMotion: boolean }) {
+  const shadowId = useId().replace(/:/g, "")
   const left = ((dart.x + BOARD_EXTENT) / (BOARD_EXTENT * 2)) * 100
   const top = ((dart.y + BOARD_EXTENT) / (BOARD_EXTENT * 2)) * 100
 
@@ -77,11 +73,7 @@ function Dart({ dart, reduceMotion }: { dart: ThrownDart; reduceMotion: boolean 
         className="h-full w-full"
         style={{ transformOrigin: `${TIP_X}% ${TIP_Y}%` }}
         initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: "80%", y: "130%", scale: 1.9 }}
-        animate={
-          reduceMotion
-            ? { opacity: 1 }
-            : { opacity: 1, x: 0, y: 0, scale: 1, rotate: [0, 0, -5, 3, -1.2, 0] }
-        }
+        animate={reduceMotion ? { opacity: 1 } : { opacity: 1, x: 0, y: 0, scale: 1, rotate: [0, 0, -5, 3, -1.2, 0] }}
         transition={
           reduceMotion
             ? { duration: 0.15 }
@@ -94,10 +86,7 @@ function Dart({ dart, reduceMotion }: { dart: ThrownDart; reduceMotion: boolean 
               }
         }
       >
-        <svg
-          viewBox={`${DART_VIEWBOX.x} ${DART_VIEWBOX.y} ${DART_VIEWBOX.w} ${DART_VIEWBOX.h}`}
-          className="h-full w-full overflow-visible"
-        >
+        <svg viewBox={`${DART_VIEWBOX.x} ${DART_VIEWBOX.y} ${DART_VIEWBOX.w} ${DART_VIEWBOX.h}`} className="h-full w-full overflow-visible">
           <defs>
             <filter id={shadowId} x="-20%" y="-20%" width="140%" height="140%">
               <feGaussianBlur stdDeviation="1.8" />
@@ -127,92 +116,166 @@ const spokenLabel = (hit: Hit, t: Messages) => {
   }
 }
 
-export function HeroBoard({ className }: { className?: string }) {
-  const t = useT()
-  const [darts, setDarts] = useState<ThrownDart[]>([])
-  const nextId = useRef(0)
-  const boardRef = useRef<HTMLDivElement>(null)
-  const controls = useAnimationControls()
-  const reduceMotion = useReducedMotion() ?? false
+// A drag may update on every pointer event. Keep the 80 beds and grain
+// filter mounted while only the aiming mark moves.
+const PracticeFace = memo(function PracticeFace({ drill }: { drill: Drill }) {
+  return <Dartboard className="size-full" highlight={drill === "free" ? undefined : (_, bed) => (bed === drill ? 1 : 0.45)} />
+})
 
-  const throwAt = (x: number, y: number) => {
-    const dart = { id: nextId.current++, x, y, hit: hitAt(x, y) }
-    setDarts((prev) => (prev.length >= 3 ? [dart] : [...prev, dart]))
-    if (!reduceMotion) {
+const [demoX, demoY] = aimPoint(initialAim)
+const opener = { id: 0, x: demoX, y: demoY, hit: hitAt(demoX, demoY) }
+
+function boardPoint(e: MouseEvent<HTMLDivElement>) {
+  const box = e.currentTarget.getBoundingClientRect()
+  const x = ((e.clientX - box.left) / box.width) * BOARD_EXTENT * 2 - BOARD_EXTENT
+  const y = ((e.clientY - box.top) / box.height) * BOARD_EXTENT * 2 - BOARD_EXTENT
+  return { x, y }
+}
+
+export function HeroBoard({ onExpand }: { onExpand?: () => void }) {
+  const t = useT()
+  const { drill, darts, dispatch, showOpener } = usePractice()
+  const compact = !!onExpand
+  const [aim, setAim] = useState<Aim | null>(null)
+  const [preview, setPreview] = useState<{ x: number; y: number } | null>(null)
+  const pointer = useRef<number | null>(null)
+  const controls = useAnimationControls()
+  const reduced = useReducedMotion() ?? false
+  // Mount the demonstration after hydration so the opening throw flies
+  // in once. A real dart immediately takes its place, including during entry.
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    if (!compact || !showOpener) return
+    const timer = window.setTimeout(() => setReady(true), reduced ? 0 : 450)
+    return () => window.clearTimeout(timer)
+  }, [compact, reduced, showOpener])
+
+  const visit = currentVisit(darts)
+  const total = visit.reduce((sum, dart) => sum + dart.hit.score, 0)
+  const last = visit.at(-1)
+  const [x, y] = aim ? aimPoint(aim) : [preview?.x ?? 0, preview?.y ?? 0]
+  const target = aim || preview ? hitAt(x, y) : null
+
+  function throwAt(x: number, y: number) {
+    if (Math.hypot(x, y) > RADIUS.rim) return
+    dispatch({ type: "throw", x, y })
+    if (!reduced) {
       controls.start({ scale: [1, 0.985, 1], transition: { delay: 0.26, duration: 0.3, times: [0, 0.35, 1] } })
     }
   }
 
-  const handleClick = (e: MouseEvent<HTMLDivElement>) => {
-    const rect = boardRef.current?.getBoundingClientRect()
-    if (!rect) return
-    const x = ((e.clientX - rect.left) / rect.width) * BOARD_EXTENT * 2 - BOARD_EXTENT
-    const y = ((e.clientY - rect.top) / rect.height) * BOARD_EXTENT * 2 - BOARD_EXTENT
-    if (Math.hypot(x, y) > RADIUS.rim) return
-    throwAt(x, y)
-  }
-
-  // Keyboard users get a throw with a realistic spread around treble 20.
-  const handleKey = (e: KeyboardEvent<HTMLDivElement>) => {
+  function handleKey(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.key.startsWith("Arrow")) {
+      e.preventDefault()
+      setAim((current) => moveAim(current ?? initialAim, e.key))
+    }
     if (e.key !== "Enter" && e.key !== " ") return
     e.preventDefault()
+    if (e.repeat) return
+    if (aim) return throwAt(x, y)
+    // Keep the original quick keyboard throw around treble 20.
     const angle = (Math.random() - 0.5) * 0.9
-    const r = 60 + Math.random() * 90
-    throwAt(r * Math.sin(angle), -r * Math.cos(angle))
+    const radius = 60 + Math.random() * 90
+    throwAt(radius * Math.sin(angle), -radius * Math.cos(angle))
   }
 
-  const total = darts.reduce((sum, d) => sum + d.hit.score, 0)
-  const last = darts.at(-1)
+  function release(e: PointerEvent<HTMLDivElement>) {
+    if (pointer.current !== e.pointerId) return
+    pointer.current = null
+    setPreview(null)
+    if (e.type === "pointerup") {
+      const point = boardPoint(e)
+      throwAt(point.x, point.y)
+    }
+  }
+
+  const hint = useId()
+  const label = last ? `${spokenLabel(last.hit, t)}. ${t.play.visitTotal(total)}` : ""
 
   return (
-    <div className={cn("flex flex-col items-center", className)}>
-      <motion.div
-        className="relative w-full"
-        initial={reduceMotion ? false : { opacity: 0, scale: 0.96, y: 10 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: reduceMotion ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}
+    <div className="practice-board" data-compact={compact}>
+      <div
+        aria-label={t.play.practiceBoardLabel}
+        aria-describedby={hint}
+        role="button"
+        tabIndex={0}
+        className={cn("practice-face", compact ? "touch-manipulation" : "touch-none")}
+        onKeyDown={handleKey}
+        onBlur={() => setAim(null)}
+        onClick={(e) => {
+          // Detailed practice commits on pointer-up. Synthetic clicks from
+          // assistive technology still work without a pointer sequence.
+          if (e.detail === 0 && e.clientX === 0 && e.clientY === 0) return throwAt(...aimPoint(aim ?? initialAim))
+          if (!compact) return
+          const point = boardPoint(e)
+          throwAt(point.x, point.y)
+        }}
+        onPointerDown={(e) => {
+          setAim(null)
+          if (compact || !e.isPrimary || e.button !== 0) return
+          e.currentTarget.setPointerCapture(e.pointerId)
+          pointer.current = e.pointerId
+          setPreview(boardPoint(e))
+        }}
+        onPointerMove={(e) => {
+          if (pointer.current === e.pointerId) setPreview(boardPoint(e))
+        }}
+        onPointerCancel={release}
+        onLostPointerCapture={release}
+        onPointerUp={release}
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-[-18%] rounded-full bg-[radial-gradient(closest-side,hsl(var(--primary)/0.28),hsl(var(--primary)/0.08)_60%,transparent)]"
-        />
-        <motion.div
-          ref={boardRef}
-          animate={controls}
-          role="button"
-          tabIndex={0}
-          aria-label={t.play.practiceBoardLabel}
-          onClick={handleClick}
-          onKeyDown={handleKey}
-          className="relative aspect-square w-full cursor-crosshair touch-manipulation select-none rounded-full outline-hidden focus-visible:ring-4 focus-visible:ring-primary/60 [-webkit-tap-highlight-color:transparent]"
-        >
-          <Dartboard className="h-full w-full" />
-          {darts.map((dart) => (
-            <Dart key={dart.id} dart={dart} reduceMotion={reduceMotion} />
+        <motion.div animate={controls} className="pointer-events-none absolute inset-0">
+          <PracticeFace drill={drill} />
+          {/* The opening T20 teaches the gesture without awarding practice points. */}
+          {ready && showOpener && drill === "free" && <Dart dart={opener} reduceMotion={reduced} />}
+          {visit.map((dart) => (
+            <Dart key={dart.id} dart={dart} reduceMotion={reduced} />
           ))}
         </motion.div>
-      </motion.div>
-
-      <div className="mt-4 flex items-center gap-2 xshort:mt-2" aria-hidden="true">
-        {[0, 1, 2].map((i) => {
-          const dart = darts.at(i)
-          return (
-            <div
-              key={i}
-              className={cn(
-                "flex h-11 min-w-13 items-center justify-center rounded-xl border px-2 font-display text-xl font-semibold tabular-nums transition-colors",
-                dart ? "border-primary/40 bg-primary/10 text-foreground" : "border-dashed border-border text-muted-foreground/60",
-              )}
-            >
-              {dart ? (dart.hit.ring === "miss" ? t.common.miss : dart.hit.label) : "–"}
-            </div>
-          )
-        })}
-        <div className="ml-2 min-w-14 text-right font-display text-3xl font-semibold tabular-nums">{total}</div>
+        {target && Math.hypot(x, y) <= RADIUS.rim && (
+          <span
+            aria-hidden
+            className="practice-aim"
+            style={{ left: 50 + (x * 50) / BOARD_EXTENT + "%", top: 50 + (y * 50) / BOARD_EXTENT + "%" }}
+          >
+            <span>{target.ring === "miss" ? t.common.miss : target.label}</span>
+          </span>
+        )}
       </div>
-      <p className="sr-only" aria-live="polite">
-        {last ? `${spokenLabel(last.hit, t)}. ${t.play.visitTotal(total)}` : ""}
-      </p>
+      <span className="sr-only" id={hint}>
+        {t.warmup.keyboard}
+      </span>
+      <span role="status" className="sr-only">
+        {target && aim ? spokenLabel(target, t) : ""}
+      </span>
+      <span role="status" className="sr-only">
+        {label}
+      </span>
+      {compact ? (
+        <button type="button" className="practice-expand" onClick={onExpand} aria-label={t.warmup.expand}>
+          {last ? <VisitScores visit={visit} total={total} /> : t.play.practiceHint}
+          <Maximize2 className="size-4 shrink-0" aria-hidden />
+        </button>
+      ) : (
+        <VisitScores visit={visit} total={total} />
+      )}
     </div>
+  )
+}
+
+function VisitScores({ visit, total }: { visit: PracticeDart[]; total: number }) {
+  const t = useT()
+  return (
+    <span className="practice-visit" aria-hidden>
+      {[0, 1, 2].map((i) => {
+        const hit = visit[i]?.hit
+        return (
+          <span key={i} data-filled={!!hit}>
+            {hit?.ring === "miss" ? t.common.miss : (hit?.label ?? "–")}
+          </span>
+        )
+      })}
+      <b>{total}</b>
+    </span>
   )
 }

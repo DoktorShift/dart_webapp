@@ -36,3 +36,12 @@ export function offerPlayer(players: SetupPlayer[], offer: SetupPlayer): SetupPl
   const seat = { ...offer, name }
   return empty < 0 ? [...players, seat] : players.map((player, index) => (index === empty ? seat : player))
 }
+
+// Always provide one seat, even for first-time players. An omitted preset
+// would silently restore everyone from the previous multiplayer match.
+export function soloPreset(own?: { player: { name: string } | null; name: string | null; session: { pubkey: string } } | null) {
+  if (!own) return { players: [{ name: "" }] }
+  const { pubkey } = own.session
+  const name = seatName(own.player?.name || own.name || "")
+  return { players: [{ name: isUnnamed(name) ? pubkey.slice(0, 8) : name, pubkey }] }
+}

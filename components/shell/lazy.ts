@@ -14,6 +14,7 @@ export const TournamentsHome = lazyScreen<object>(() => tabHomes().then((m) => (
 export const ProfileHome = lazyScreen<object>(() => tabHomes().then((m) => ({ default: m.ProfileHome })))
 // The Rangliste tab's content (its own chunk: the standings and their rows).
 export const LeaderboardHome = lazyScreen<object>(() => import("@/components/leaderboard/home"))
+export const PracticeScreen = lazyScreen<ScreenProps>(() => import("@/components/practice/screen"))
 export const SettingsEntry = lazyScreen<ScreenProps>(() => import("@/components/shell/settings-entry"))
 export const AboutScreen = lazyScreen<ScreenProps>(() => import("@/components/shell/about-screen"))
 export const PrivacyScreen = lazyScreen<ScreenProps>(() => import("@/components/shell/privacy-screen"))
@@ -26,5 +27,5 @@ export const ScanScreen = lazyScreen<ScreenProps>(() => import("@/components/she
 // and Profile tabs, Settings, About, and the QR code drawing of the install guide (both of the
 // last two show it). The scanner is left out: what it opens needs a connection anyway.
 export function warmOfflineScreens() {
-  return Promise.all([tabHomes(), LeaderboardHome.preload(), SettingsEntry.preload(), AboutScreen.preload(), import("@/lib/qr"), import("@/components/profile/share-image-sheet"), featureOn("friends") && import("@/components/friends/friends-screen")])
+  return Promise.all([tabHomes(), PracticeScreen.preload(), LeaderboardHome.preload(), SettingsEntry.preload(), AboutScreen.preload(), import("@/lib/qr"), import("@/components/profile/share-image-sheet"), featureOn("friends") && import("@/components/friends/friends-screen")])
 }

@@ -1,0 +1,333 @@
+/* The same board plays in the home stage and in the larger training view. */
+.night-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  align-items: center;
+  row-gap: 0.85rem;
+  padding-top: clamp(0.65rem, 3dvh, 2rem);
+}
+.night-hero .night-bill {
+  padding-bottom: 0;
+}
+.night-hero > div:last-child {
+  grid-column: 1/-1;
+}
+.practice-board {
+  min-width: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.practice-board[data-compact="true"] {
+  grid-area: 1/2;
+  align-self: center;
+}
+.practice-face {
+  position: relative;
+  margin: auto;
+  width: 100%;
+  aspect-ratio: 1;
+  cursor: crosshair;
+  border-radius: 50%;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.practice-face:focus-visible {
+  outline: 3px solid hsl(var(--primary));
+  outline-offset: -2px;
+}
+.practice-expand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  width: 100%;
+  gap: 0.375rem;
+  font-size: 0.8rem;
+  line-height: 1.15;
+  font-weight: 600;
+  color: hsl(var(--primary));
+}
+.practice-visit {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 1.15fr;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 22rem;
+  width: 100%;
+  margin: auto;
+  font:
+    600 1.42rem/1.1 var(--font-display),
+    sans-serif;
+}
+.practice-visit span {
+  display: grid;
+  align-items: center;
+  min-height: 2.6rem;
+  border-radius: 0.6rem;
+  border: 1px dashed hsl(var(--border));
+  color: hsl(var(--muted-foreground));
+}
+.practice-visit span[data-filled="true"] {
+  border: 1px solid hsl(var(--primary) / 0.4);
+  background: var(--night-beam);
+  color: hsl(var(--foreground));
+}
+.practice-visit b {
+  font-size: 1.55em;
+  color: hsl(var(--primary));
+}
+.practice-expand .practice-visit {
+  gap: 0.15rem;
+  font-size: clamp(0.78rem, 3.8cqw, 1.1rem);
+  max-width: 14rem;
+  margin: 0;
+}
+.practice-expand .practice-visit span {
+  min-height: 1.85rem;
+  border-radius: 0.35rem;
+}
+.practice-aim {
+  position: absolute;
+  pointer-events: none;
+  translate: -50% -50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 0 0 2px #091725;
+}
+.practice-aim span {
+  position: absolute;
+  bottom: 1.75rem;
+  left: 50%;
+  translate: -50%;
+  padding: 0.25rem 0.55rem;
+  background: #0b2246;
+  border: 1px solid #9bcfff;
+  border-radius: 0.5rem;
+  color: white;
+  font:
+    600 1.45rem/1 var(--font-display),
+    sans-serif;
+}
+.practice-stage {
+  display: grid;
+  gap: 0.55rem;
+  padding-top: 0.35rem;
+}
+.practice-stage .practice-face {
+  width: min(100%, 48dvh, 27rem);
+}
+.practice-stage .practice-board {
+  overflow: clip;
+  padding-bottom: 0.15rem;
+}
+.practice-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.practice-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 0.35rem;
+  font-weight: 600;
+  color: hsl(var(--primary));
+}
+.practice-tools button:disabled {
+  color: hsl(var(--muted-foreground));
+  opacity: 0.7;
+  cursor: default;
+}
+.practice-tools svg {
+  width: 1.1rem;
+}
+.practice-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-block: 1px solid hsl(var(--border));
+  text-align: center;
+  padding-block: 0.7rem;
+}
+.practice-stats > div + div {
+  border-left: 1px solid hsl(var(--border));
+}
+.practice-stats dt {
+  font-size: 0.77rem;
+  color: hsl(var(--muted-foreground));
+}
+.practice-stats dd {
+  font:
+    600 1.8rem/1.15 var(--font-display),
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.practice-help {
+  margin-top: 0.7rem;
+  text-wrap: pretty;
+}
+.practice-log li {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  padding: 0.45rem 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.practice-log span:first-child {
+  color: hsl(var(--muted-foreground));
+}
+.practice-log strong {
+  color: hsl(var(--primary));
+}
+.practice-solo {
+  border-top: 1px solid hsl(var(--border));
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+}
+.practice-solo .night-pick {
+  margin: 0.75rem 0;
+}
+@container (min-width:42rem) {
+  .night-hero {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 3%;
+    padding-block: 1.25rem;
+  }
+  .practice-board[data-compact="true"] {
+    grid-area: 1/2/3/3;
+    width: min(100%, 40dvh, 24rem);
+    justify-self: center;
+  }
+  .night-hero > div:last-child {
+    grid-column: 1;
+    align-self: start;
+  }
+  .night-hero .night-bill {
+    align-self: end;
+  }
+}
+@media (max-width: 370px) {
+  .practice-expand {
+    font-size: 0.75rem;
+  }
+  .practice-expand .practice-visit {
+    font-size: 0.72rem;
+  }
+  .practice-expand .practice-visit span {
+    border: 0;
+  }
+  .practice-visit {
+    font-size: 1.12rem;
+  }
+  .practice-tools button {
+    font-size: 0.875rem;
+  }
+}
+@media (max-height: 600px) {
+  .night-hero {
+    padding-top: 0;
+    row-gap: 0.15rem;
+  }
+  .practice-board[data-compact="true"] .practice-face {
+    width: min(100%, 24dvh);
+  }
+  .practice-stage .practice-face {
+    width: min(100%, 39dvh);
+  }
+}
+@media (orientation: landscape) and (min-width: 560px) {
+  .practice-stage {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    column-gap: 1.2rem;
+  }
+  .practice-stage .practice-board {
+    grid-area: 1/1/3/2;
+    align-self: start;
+  }
+  .practice-stage .practice-face {
+    width: min(100%, max(10rem, 100dvh - 10.5rem));
+  }
+  .practice-stage .night-segments {
+    align-self: end;
+  }
+  .practice-stage .practice-panel {
+    align-self: start;
+  }
+  .practice-stage .practice-visit {
+    font-size: 1.15rem;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
+  .night-hero {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    column-gap: 0;
+  }
+  .night-hero > div:last-child {
+    grid-column: 1/-1;
+  }
+  .practice-board[data-compact="true"] {
+    grid-area: 1/2;
+    width: 100%;
+  }
+  .practice-board[data-compact="true"] .practice-face {
+    width: min(100%, 37dvh);
+  }
+  .practice-expand {
+    font-size: 0.72rem;
+  }
+  .practice-visit span {
+    min-height: 2rem;
+  }
+  .practice-stage .night-segments button {
+    font-size: 0.8rem;
+    padding-inline: 0;
+  }
+  .practice-stage {
+    gap: 0.25rem 0.65rem;
+  }
+  .practice-stats dt {
+    font-size: 0.72rem;
+  }
+  .practice-stats {
+    padding-block: 0.3rem;
+  }
+  .practice-tools button {
+    font-size: 0.8rem;
+  }
+}
+
+/* Let the board use a desktop's width without widening other screens. */
+@media (orientation: landscape) and (min-width: 62rem) and (min-height: 36rem) {
+  [data-scroll-container] > div:has(> .practice-stage) {
+    max-width: 65rem;
+  }
+  .practice-stage {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    column-gap: 2rem;
+  }
+  .practice-stage .practice-face {
+    width: min(100%, 56dvh);
+  }
+  .practice-solo {
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+}
+.practice-stage .practice-face {
+  -webkit-touch-callout: none;
+}
+.practice-solo {
+  scroll-margin-block: 4rem 1rem;
+}
+@media (max-height: 600px) {
+  .practice-stage {
+    gap: 0.25rem;
+  }
+  .practice-stats {
+    padding-block: 0.35rem;
+  }
+}

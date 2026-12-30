@@ -2,13 +2,33 @@
 
 import { useEffect, useState } from "react"
 import { motion, useReducedMotion } from "framer-motion"
-import { Check, ChevronLeft, ChevronRight } from "lucide-react"
+import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Smartphone } from "lucide-react"
 import { InstallPictureFrame } from "@/components/install-pictures"
 import { useT } from "@/components/i18n-provider"
 import { Sheet, SheetBody } from "@/components/ui/sheet"
 import { INSTALL_PICTURES, INSTALL_PLATFORMS, detectPlatform, type InstallPlatform } from "@/lib/install"
 import { SITE } from "@/lib/site"
 import { cn } from "@/lib/utils"
+
+// A regular link keeps this usable without third-party scripts or tracking.
+export function AppStoreLink() {
+  const t = useT()
+  return (
+    <a
+      href={SITE.appStore}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="flex min-h-14 w-full items-center gap-3 rounded-xl border border-border bg-secondary/60 px-3 py-2 text-left active:bg-secondary"
+    >
+      <Smartphone className="size-5 shrink-0 text-primary" aria-hidden />
+      <span className="min-w-0 flex-1 leading-tight">
+        <span className="block font-semibold">{t.install.appStore}</span>
+        <span className="block text-sm text-muted-foreground">{t.install.platforms.ios}</span>
+      </span>
+      <ArrowUpRight className="size-5 shrink-0 text-primary" aria-hidden />
+    </a>
+  )
+}
 
 // The guide in a sheet, opened from the About page's install card and from the settings.
 export function InstallGuideSheet({ open, onOpenChange, qrSvg }: { open: boolean; onOpenChange: (open: boolean) => void; qrSvg: string }) {
@@ -84,6 +104,13 @@ function InstallGuide({ qrSvg, onDone }: { qrSvg: string; onDone: () => void }) 
           </button>
         ))}
       </div>
+
+      {platform === "ios" && (
+        <>
+          <AppStoreLink />
+          <p className="text-center text-sm font-medium text-muted-foreground">{t.install.webAlternative}</p>
+        </>
+      )}
 
       <section aria-roledescription="step-by-step guide" aria-label={t.install.guideFor(t.install.platforms[platform])}>
         {/* The next step slides in over the last one; the sheet keeps its size. */}

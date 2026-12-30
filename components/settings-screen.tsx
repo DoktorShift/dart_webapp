@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useTheme } from "next-themes"
+import { AppStoreLink } from "@/components/install-guide"
 import { Emblem } from "@/components/night/kit"
 import { useNav } from "@/components/nav/nav-context"
 import { SCREENS } from "@/lib/shell/registry"
@@ -128,7 +129,8 @@ export function SettingsScreen({
         </details>
         {!isNativeApp() && (
           <details className="night-fold">
-            <summary><Smartphone />{t.settings.homeScreenApp}</summary>
+            <summary><Smartphone />{t.install.title}</summary>
+            <AppStoreLink />
             <InstallRow state={install} />
             <ListRow title={t.settings.guide} onClick={onOpenGuide} />
           </details>

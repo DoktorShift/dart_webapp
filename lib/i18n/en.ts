@@ -83,6 +83,24 @@ export const en: Messages = {
     clock: { name: "Around the Clock", short: "1 to 20" },
   },
 
+  warmup: {
+    expand: "Open practice board",
+    keyboard: "Use left and right for numbers, up and down for rings. Press Enter to throw.",
+    aim: "Tap to throw or drag to aim. Release outside the board to cancel.",
+    drill: "Practice target",
+    targets: { free: "Free", double: "Doubles", triple: "Trebles", bull: "Bull" },
+    hits: "On target",
+    visits: "Visits",
+    average: "3-dart avg",
+    best: "Best visit",
+    history: "Recent visits",
+    clear: "Reset",
+    confirm: "Reset this drill?",
+    resetHint: "Only the throws for this target will be cleared. Saved games stay on your device.",
+    solo: "Solo training",
+    record: "Choose a game to keep a training record. Warm-up throws stay separate.",
+    progress: "My training progress",
+  },
   night: {
     addSeat: (name: string) => `Add ${name}`,
     freeSeat: (name: string) => `Remove a player to make room for ${name}.`,
@@ -120,7 +138,7 @@ export const en: Messages = {
     ready: "Your board is ready",
     next: "Throwing order",
     help: "About & privacy",
-    practiceHint: "Try the board",
+    practiceHint: "Drills & solo games",
     player: "Player",
     share: "Share result",
     recent: "Recent players",
@@ -543,8 +561,8 @@ export const en: Messages = {
     metaTitle: "About, rules and FAQ",
     metaDescription:
       "How BlueLine Darts works: rules for 501, Cricket, Cut Throat Cricket and Around the Clock, installing it to play offline, and who made it.",
-    install: "Install for offline play",
-    installCaption: "Opens full screen like an app and keeps score without Wi-Fi. Takes a few taps.",
+    install: "Install web app",
+    installCaption: "Play full screen and keep score offline.",
     openScorer: "Open the scorer",
     howItWorks: "Show me step by step",
     installedNote: "You’re all set: open BlueLine from your home screen, with or without Wi-Fi.",
@@ -561,7 +579,7 @@ export const en: Messages = {
       {
         web: true,
         q: "How do I install it?",
-        a: "iPhone and iPad: in Safari, tap Share, then Add to Home Screen. Android: Install app in the browser menu. Computer: the install icon in the address bar.",
+        a: "On iPhone or iPad, download BlueLine Darts from the App Store or tap Share in Safari, then Add to Home Screen. Android: Install app in the browser menu. Computer: the install icon in the address bar.",
       },
       {
         q: "Where are my games saved?",
@@ -584,6 +602,8 @@ export const en: Messages = {
 
   install: {
     title: "Install the app",
+    appStore: "Download on the App Store",
+    webAlternative: "Or add the web app to your Home Screen",
     description: "Afterwards BlueLine opens full screen and keeps score without Wi-Fi.",
     device: "Device",
     thisDevice: "This device",

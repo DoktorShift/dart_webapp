@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { ArchiveRestore, AppWindow, Info, Smartphone } from "lucide-react"
+import { ArchiveRestore, AppWindow, Info, Smartphone, Target } from "lucide-react"
 import { Emblem } from "@/components/night/kit"
 import { Button } from "@/components/ui/button"
 import { Group } from "@/components/ui/group"
@@ -78,6 +78,7 @@ export function GuestProfile() {
   return (
     <>
       <DeviceCard />
+      <ListRow icon={Target} title={t.night.practice} subtitle={t.night.practiceHint} onClick={() => nav.push(SCREENS.practice)} />
 
       <section aria-label={t.profile.guest.create} className="mt-4 rounded-2xl border border-border bg-card/70 px-4 pb-2 pt-4">
         <p className="text-[1.0625rem] leading-snug">{t.profile.guest.createText}</p>

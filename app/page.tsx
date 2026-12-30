@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import { PracticeProvider } from "@/components/practice/session"
 import { AppShell } from "@/components/app-shell"
 import { PlayScreen, type AgainInfo, type ResumeInfo } from "@/components/play-screen"
 import { ResumeAccessory } from "@/components/shell/resume-accessory"
@@ -444,7 +445,7 @@ export default function DartScorer() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden bg-[radial-gradient(circle_at_bottom_left,rgba(29,78,216,0.15),transparent_50%)] dark:block" />
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden bg-[radial-gradient(circle_at_top_right,rgba(29,78,216,0.15),transparent_50%)] dark:block" />
 
-          <TabsLayer covered={screen !== "tabs"}>{tabs}</TabsLayer>
+          <PracticeProvider><TabsLayer covered={screen !== "tabs"}>{tabs}</TabsLayer></PracticeProvider>
 
           {/* Setup and the game slide in over the tabs. */}
           <AnimatePresence initial={false} custom={direction}>

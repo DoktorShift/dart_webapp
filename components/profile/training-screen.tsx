@@ -21,6 +21,7 @@ import { Arrow, Direction } from "@/components/profile/trend"
 import { ShareImageSheet } from "@/components/profile/share-image-sheet"
 import { useTrainingGoals } from "@/components/profile/use-goals"
 import { useOwnProfile, type OwnProfile } from "@/components/profile/use-profile"
+import { soloPreset } from "@/lib/game/lineup"
 import { Emblem } from "@/components/night/kit"
 import type { GameType } from "@/lib/game/types"
 import { addDays, startOfWeek, startOfYear } from "@/lib/calendar"
@@ -49,7 +50,7 @@ export default function TrainingScreen() {
   const nav = useNav()
   const own = useOwnProfile()
   if (!own || !own.history.loaded) return null
-  if (!own.key) return <EmptyState icon={Target} title={tx.training.none} description={tx.training.noneText} primary={{ label: tx.training.start, onClick: () => nav.openSetup("x01") }} />
+  if (!own.key) return <EmptyState icon={Target} title={tx.training.none} description={tx.training.noneText} primary={{ label: tx.training.start, onClick: () => nav.openSetup("x01", soloPreset(own)) }} />
   return <TrainingView own={own} playerKey={own.key} />
 }
 
@@ -58,7 +59,7 @@ function TrainingView({ own, playerKey }: { own: OwnProfile; playerKey: string }
   const tx = useAreaT(PROFILE_TEXTS)
   const r = tx.training
   const nav = useNav()
-  const { history, sameAs, player, session } = own
+  const { history, sameAs, player } = own
   const matches = history.all
   const aliases = history.aliases
   const now = useMemo(() => Date.now(), [])
@@ -134,7 +135,7 @@ function TrainingView({ own, playerKey }: { own: OwnProfile; playerKey: string }
   const make = useMemo(() => (image ? () => renderFiguresImage(image, ICON) : null), [image])
   const fileDate = grain === "month" ? `${year}-${String(new Date(now).getMonth() + 1).padStart(2, "0")}` : new Date(now).toISOString().slice(0, 10)
 
-  const start = () => nav.openSetup(mode, player ? { players: [{ name: player.name, pubkey: session.pubkey }] } : undefined)
+  const start = () => nav.openSetup(mode, soloPreset(own))
 
   if (training.points.length === 0) {
     return (

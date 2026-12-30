@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { ChartColumn, Eye, FileOutput, Info, Share, Wrench } from "lucide-react"
+import { ChartColumn, Eye, FileOutput, Info, Share, Target, Wrench } from "lucide-react"
 import { Group } from "@/components/ui/group"
 import { ListRow } from "@/components/ui/list-row"
 import { NavBarItems, NavIconButton } from "@/components/nav/nav-bar-items"
@@ -22,7 +22,8 @@ import { useStatsCard, useStatsCardFollowsGames } from "@/components/profile/use
 import { useOwnProfile, useProfileGames, type OwnProfile } from "@/components/profile/use-profile"
 import { playedElsewhere } from "@/lib/profile/history"
 import { ownRelaySettings } from "@/lib/profile/own-events"
-import { SCREENS, type SetupPreset } from "@/lib/shell/registry"
+import { soloPreset } from "@/lib/game/lineup"
+import { SCREENS } from "@/lib/shell/registry"
 import { isTraining, summarizePlayer } from "@/lib/storage/stats"
 
 // The signed-in Profile tab (./profile-root.tsx), shown once this device's data is read: name
@@ -60,8 +61,7 @@ function OwnProfileView({ own, onSignOut, onDelete }: { own: OwnProfile; onSignO
   // not known yet (components/sync/history-state.tsx).
   const noGames = useEmptyHistoryLine(session.pubkey, h.noGames)
   const startTraining = (type: "x01" | "cricket" | "clock" = "x01") => {
-    const preset: SetupPreset | undefined = player ? { players: [{ name: player.name, pubkey: session.pubkey }] } : undefined
-    nav.openSetup(type, preset)
+    nav.openSetup(type, soloPreset(own))
   }
 
   return (
@@ -95,6 +95,8 @@ function OwnProfileView({ own, onSignOut, onDelete }: { own: OwnProfile; onSignO
           <TrainingCard matches={history.all} playerKey={key} aliases={history.aliases} sameAs={sameAs} onOpen={() => nav.push(PROFILE_SCREENS.training)} onStart={() => startTraining()} />
         </>
       )}
+
+      {!key && <ListRow icon={Target} title={t.profile.titles.training} onClick={() => nav.push(SCREENS.practice)} />}
 
       {games.length > 0 && (
         <Group title={h.recent}>

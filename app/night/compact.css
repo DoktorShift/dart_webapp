@@ -3,7 +3,6 @@
     padding-inline: 0.9rem;
   }
   .night-bill {
-    width: 56%;
   }
   .night-hero > div:last-child button {
     padding-inline: 0.7rem;
@@ -57,10 +56,6 @@
   .night-bill p:last-child {
     font-size: 0.74rem;
   }
-  .night-board {
-    width: 65%;
-    right: -17%;
-  }
   .night-hero {
     padding-top: 0.6rem;
   }
@@ -80,7 +75,6 @@
     padding-bottom: 0.25rem;
   }
   .night-bill {
-    width: 64%;
     padding-bottom: 0.5rem;
   }
   .night-bill h1 {
@@ -108,9 +102,5 @@
   }
   .night-shortcuts button {
     font-size: 0.85rem;
-  }
-  .night-board {
-    height: 7.6rem;
-    width: 45%;
   }
 }
